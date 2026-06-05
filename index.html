@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinRec &#8212; Anime Roulette</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Rajdhani:wght@400;500;600;700&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07060f;--bg2:#0e0c1e;--bg3:#13112a;--bord:#2a1f5e;--bord2:#3d2f8a;
+  --purple:#7c3aed;--pink:#ec4899;--cyan:#06b6d4;--gold:#f59e0b;
+  --text:#e2deff;--muted:#7b72b0;--dim:#3d3568;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Rajdhani','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 15% 20%,rgba(124,58,237,.12) 0%,transparent 70%),radial-gradient(ellipse 50% 35% at 85% 75%,rgba(236,72,153,.10) 0%,transparent 70%);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(124,58,237,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,237,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;}
+nav{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--bord);background:rgba(7,6,15,.9);backdrop-filter:blur(16px);position:sticky;top:0;z-index:100;}
+.logo-icon{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--purple),var(--pink));display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 16px rgba(124,58,237,.4);}
+.logo-text{font-family:'Cinzel Decorative',serif;font-size:19px;background:linear-gradient(90deg,#c084fc,#ec4899,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px;margin-left:10px;}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:3px;margin-left:10px;}
+.nav-count{font-size:11px;color:var(--cyan);border:1px solid rgba(6,182,212,.3);border-radius:20px;padding:3px 10px;letter-spacing:1px;}
+.body{display:grid;grid-template-columns:250px 1fr 270px;min-height:calc(100vh - 61px);}
+.sidebar{border-right:1px solid var(--bord);padding:18px 14px;background:rgba(14,12,30,.6);display:flex;flex-direction:column;gap:18px;overflow-y:auto;max-height:calc(100vh - 61px);}
+.slabel{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.slabel::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--bord),transparent);}
+.type-row{display:flex;flex-direction:column;gap:5px;}
+.tbtn{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:8px;background:var(--bg3);border:1px solid var(--bord);color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;cursor:pointer;transition:all .2s;text-transform:uppercase;}
+.tbtn:hover{border-color:var(--purple);color:var(--text);}
+.tbtn.on{background:rgba(124,58,237,.2);border-color:var(--purple);color:#c084fc;}
+.fgrid{display:flex;flex-wrap:wrap;gap:5px;}
+.chip{padding:4px 10px;border-radius:20px;border:1px solid var(--bord);background:var(--bg3);color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;letter-spacing:.5px;cursor:pointer;transition:all .18s;user-select:none;text-transform:uppercase;}
+.chip:hover{border-color:var(--bord2);color:var(--text);}
+.chip.g.on{background:rgba(124,58,237,.25);border-color:var(--purple);color:#c084fc;box-shadow:0 0 8px rgba(124,58,237,.35);}
+.chip.m.on{background:rgba(236,72,153,.2);border-color:var(--pink);color:#f9a8d4;box-shadow:0 0 8px rgba(236,72,153,.35);}
+.chip.d.on{background:rgba(6,182,212,.15);border-color:var(--cyan);color:#67e8f9;box-shadow:0 0 8px rgba(6,182,212,.25);}
+.pool-box{margin-top:auto;padding:10px;border-radius:8px;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);text-align:center;font-size:12px;color:var(--muted);}
+.pool-num{font-size:24px;font-weight:700;color:#c084fc;display:block;}
+.center{display:flex;flex-direction:column;align-items:center;padding:24px 16px;gap:20px;}
+.mood-wrap{width:100%;max-width:400px;position:relative;}
+.mood-in{width:100%;padding:10px 50px 10px 14px;background:var(--bg3);border:1px solid var(--bord2);border-radius:10px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.mood-in::placeholder{color:var(--dim);}
+.mood-in:focus{border-color:var(--purple);box-shadow:0 0 14px rgba(124,58,237,.3);}
+.ai-badge{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;color:var(--purple);border:1px solid rgba(124,58,237,.4);padding:2px 7px;border-radius:4px;background:rgba(124,58,237,.1);font-family:'Rajdhani',sans-serif;letter-spacing:2px;}
+.wheel-stage{position:relative;width:300px;height:300px;}
+.ptr{position:absolute;top:-4px;left:50%;transform:translateX(-50%);z-index:10;filter:drop-shadow(0 0 8px #ec4899);}
+#wcanvas{border-radius:50%;box-shadow:0 0 0 3px rgba(124,58,237,.4),0 0 40px rgba(124,58,237,.3),0 0 80px rgba(124,58,237,.15);display:block;}
+#wcanvas.sp{animation:pulse .6s ease-in-out infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(124,58,237,.4),0 0 40px rgba(124,58,237,.3);}50%{box-shadow:0 0 0 6px rgba(236,72,153,.5),0 0 60px rgba(236,72,153,.4);}}
+.spin-btn{padding:13px 48px;border-radius:50px;background:linear-gradient(135deg,#5b21b6,#be185d);border:none;color:#fff;font-family:'Cinzel Decorative',serif;font-size:14px;letter-spacing:2px;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 0 24px rgba(124,58,237,.4);}
+.spin-btn:hover{transform:scale(1.04);}
+.spin-btn:active{transform:scale(.97);}
+.spin-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.surprise-btn{padding:9px 32px;border-radius:50px;background:transparent;border:1px solid rgba(236,72,153,.5);color:#f9a8d4;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;text-transform:uppercase;}
+.surprise-btn:hover{background:rgba(236,72,153,.15);border-color:var(--pink);color:#fff;box-shadow:0 0 18px rgba(236,72,153,.3);}
+.surprise-btn:active{transform:scale(.97);}
+.surprise-btn:disabled{opacity:.5;cursor:not-allowed;}
+.spin-hint{font-size:11px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;}
+.recent-row{width:100%;max-width:400px;}
+.rlabel{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.rlabel::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--bord),transparent);}
+.recent-pills{display:flex;flex-wrap:wrap;gap:5px;}
+.rpill{padding:3px 9px;border-radius:20px;border:1px solid var(--bord);background:var(--bg3);font-size:11px;color:var(--muted);cursor:pointer;transition:all .15s;font-family:'Rajdhani',sans-serif;}
+.rpill:hover{border-color:var(--bord2);color:var(--text);}
+.rpanel{border-left:1px solid var(--bord);background:rgba(14,12,30,.6);display:flex;flex-direction:column;overflow-y:auto;max-height:calc(100vh - 61px);}
+.rpsec{padding:14px;border-bottom:1px solid var(--bord);}
+.no-res{display:flex;flex-direction:column;align-items:center;justify-content:center;height:180px;color:var(--dim);gap:8px;font-size:13px;letter-spacing:1px;text-transform:uppercase;}
+.poster-frame{width:100%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;position:relative;background:var(--bg3);border:1px solid var(--bord2);margin-bottom:10px;}
+.poster-frame img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+.poster-frame:hover img{transform:scale(1.05);}
+.poster-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(7,6,15,.93) 0%,rgba(7,6,15,.25) 40%,transparent 70%);display:flex;flex-direction:column;justify-content:flex-end;padding:10px;}
+.p-rating{position:absolute;top:8px;right:8px;background:rgba(245,158,11,.9);color:#1a0a00;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;font-family:'Rajdhani',sans-serif;}
+.p-genre{position:absolute;top:8px;left:8px;background:rgba(124,58,237,.85);color:#e9d5ff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;font-family:'Rajdhani',sans-serif;text-transform:uppercase;}
+.p-title{font-family:'Cinzel Decorative',serif;font-size:12px;color:#fff;line-height:1.3;text-shadow:0 2px 8px rgba(0,0,0,.8);}
+.p-year{font-size:11px;color:#a78bfa;margin-top:2px;}
+.meta-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;}
+.mtag{font-size:11px;padding:3px 8px;border-radius:4px;font-family:'Rajdhani',sans-serif;font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.mtag.tp{background:rgba(6,182,212,.15);color:#67e8f9;border:1px solid rgba(6,182,212,.3);}
+.mtag.ep{background:rgba(124,58,237,.15);color:#c084fc;border:1px solid rgba(124,58,237,.3);}
+.mtag.st{background:rgba(245,158,11,.12);color:#fcd34d;border:1px solid rgba(245,158,11,.25);}
+.desc{font-size:12px;line-height:1.7;color:#b8afdd;margin-bottom:11px;font-family:'Noto Sans JP',sans-serif;font-weight:300;}
+.meter{margin-bottom:6px;}
+.m-head{display:flex;justify-content:space-between;margin-bottom:3px;}
+.m-lbl{font-size:11px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;}
+.m-val{font-size:11px;font-weight:700;}
+.m-track{height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;}
+.m-fill{height:100%;border-radius:2px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+.ft{background:linear-gradient(90deg,#7c3aed,#ec4899);}
+.fh{background:linear-gradient(90deg,#0284c7,#06b6d4);}
+.fc{background:linear-gradient(90deg,#d97706,#f59e0b);}
+.fp{background:linear-gradient(90deg,#059669,#10b981);}
+.stream-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px;}
+.sbadge{font-size:11px;padding:3px 8px;border-radius:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--muted);font-family:'Rajdhani',sans-serif;font-weight:600;}
+.act-row{display:flex;gap:7px;}
+.abtn{flex:1;padding:9px;border-radius:8px;border:1px solid var(--bord2);background:var(--bg3);color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .18s;}
+.abtn:hover{border-color:var(--purple);color:#c084fc;background:rgba(124,58,237,.1);}
+.abtn.pr{background:rgba(124,58,237,.25);border-color:var(--purple);color:#c084fc;}
+.pbox{background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(236,72,153,.05));border:1px solid rgba(124,58,237,.25);border-radius:10px;padding:11px;}
+.phead{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.pav{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--pink));display:flex;align-items:center;justify-content:center;font-size:14px;}
+.pname{font-size:12px;font-weight:700;color:#c084fc;letter-spacing:1px;}
+.pquote{font-size:12px;color:#a78bfa;line-height:1.6;font-style:italic;font-family:'Noto Sans JP',sans-serif;}
+.wl-empty{font-size:12px;color:var(--dim);text-align:center;padding:10px 0;}
+.wli{display:flex;align-items:center;gap:9px;padding:7px;border-radius:8px;background:var(--bg3);border:1px solid var(--bord);margin-bottom:5px;}
+.wl-thumb{width:38px;height:52px;border-radius:4px;overflow:hidden;flex-shrink:0;background:var(--bg2);}
+.wl-thumb img{width:100%;height:100%;object-fit:cover;}
+.wl-info{flex:1;min-width:0;}
+.wl-t{font-size:12px;color:#d8b4fe;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.wl-s{font-size:10px;color:var(--dim);margin-top:2px;}
+.wl-rm{background:none;border:none;color:var(--dim);cursor:pointer;font-size:17px;padding:3px;transition:color .15s;}
+.wl-rm:hover{color:#f87171;}
+@keyframes flashIn{from{opacity:0;transform:scale(.93);}to{opacity:1;transform:scale(1);}}
+.flash{animation:flashIn .35s ease-out;}
+.star{position:fixed;border-radius:50%;background:white;pointer-events:none;z-index:0;}
+@keyframes twinkle{0%,100%{opacity:0;}50%{opacity:var(--pk,.5);}}
+.petal{position:fixed;pointer-events:none;z-index:999;font-size:14px;opacity:0;}
+@keyframes petalFall{from{opacity:1;transform:translateY(-20px) rotate(0deg);}to{opacity:0;transform:translateY(80px) rotate(180deg);}}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--bord2);border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div style="display:flex;align-items:center;">
+    <div class="logo-icon">&#10022;</div>
+    <div>
+      <span class="logo-text">SpinRec</span>
+      <span class="logo-sub">Anime Roulette</span>
+    </div>
+  </div>
+  <span class="nav-count" id="navCount">0 titles</span>
+</nav>
+<div class="body">
+<aside class="sidebar">
+  <div>
+    <div class="slabel">Type</div>
+    <div class="type-row">
+      <button class="tbtn on" id="t-all" onclick="setType('all',this)"><span>&#10022;</span> All</button>
+      <button class="tbtn" id="t-anime" onclick="setType('anime',this)"><span>&#x26E9;</span> Series</button>
+      <button class="tbtn" id="t-movie" onclick="setType('movie',this)"><span>&#127916;</span> Movie</button>
+    </div>
+  </div>
+  <div>
+    <div class="slabel">Genre</div>
+    <div class="fgrid" id="gChips"></div>
+  </div>
+  <div>
+    <div class="slabel">Mood</div>
+    <div class="fgrid" id="mChips"></div>
+  </div>
+  <div>
+    <div class="slabel">Discovery</div>
+    <div class="fgrid" id="dChips"></div>
+  </div>
+  <div class="pool-box">
+    <span class="pool-num" id="poolNum">0</span>
+    titles in pool
+  </div>
+</aside>
+<main class="center">
+  <div class="mood-wrap">
+    <input class="mood-in" id="moodIn" placeholder="e.g. something dark and emotionally devastating..." />
+    <span class="ai-badge">AI</span>
+  </div>
+  <div class="wheel-stage">
+    <div class="ptr">
+      <svg width="22" height="26" viewBox="0 0 22 26">
+        <polygon points="11,26 0,0 22,0" fill="#ec4899" opacity=".95"/>
+        <polygon points="11,26 3,4 19,4" fill="#f9a8d4" opacity=".5"/>
+      </svg>
+    </div>
+    <canvas id="wcanvas" width="300" height="300"></canvas>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+    <button class="spin-btn" id="spinBtn" onclick="doSpin()">&#10022; SPIN &#10022;</button>
+    <button class="surprise-btn" id="surpriseBtn" onclick="doSurprise()">&#9829; Surprise Me</button>
+    <span class="spin-hint" id="spinHint">choose filters &amp; spin</span>
+  </div>
+  <div id="recentRow" style="display:none;width:100%;max-width:400px;">
+    <div class="rlabel">Recently spun</div>
+    <div class="recent-pills" id="recentPills"></div>
+  </div>
+</main>
+<aside class="rpanel">
+  <div class="rpsec">
+    <div class="rlabel">Now showing</div>
+    <div id="noRes" class="no-res"><span style="font-size:32px;">&#127905;</span><span>Spin to discover</span></div>
+    <div id="cardWrap" style="display:none;">
+      <div class="poster-frame">
+        <img id="pImg" src="" alt="" loading="lazy">
+        <div class="poster-ov">
+          <div class="p-rating" id="pRating"></div>
+          <div class="p-genre" id="pGenre"></div>
+          <div class="p-title" id="pTitle"></div>
+          <div class="p-year" id="pYear"></div>
+        </div>
+      </div>
+      <div class="meta-row" id="metaRow"></div>
+      <div class="desc" id="cardDesc"></div>
+      <div class="meter"><div class="m-head"><span class="m-lbl">Trauma</span><span class="m-val" id="vTr" style="color:#ec4899;"></span></div><div class="m-track"><div class="m-fill ft" id="bTr" style="width:0%"></div></div></div>
+      <div class="meter"><div class="m-head"><span class="m-lbl">Hype</span><span class="m-val" id="vHy" style="color:#06b6d4;"></span></div><div class="m-track"><div class="m-fill fh" id="bHy" style="width:0%"></div></div></div>
+      <div class="meter"><div class="m-head"><span class="m-lbl">Cringe</span><span class="m-val" id="vCr" style="color:#f59e0b;"></span></div><div class="m-track"><div class="m-fill fc" id="bCr" style="width:0%"></div></div></div>
+      <div class="meter" style="margin-bottom:11px;"><div class="m-head"><span class="m-lbl">Plot depth</span><span class="m-val" id="vPl" style="color:#10b981;"></span></div><div class="m-track"><div class="m-fill fp" id="bPl" style="width:0%"></div></div></div>
+      <div class="stream-row" id="streamRow"></div>
+      <div class="act-row">
+        <button class="abtn pr" onclick="addWL()">+ Save</button>
+        <button class="abtn" onclick="doSpin()">&#8635; Spin Again</button>
+      </div>
+    </div>
+  </div>
+  <div class="rpsec">
+    <div class="rlabel">Chaos-chan says</div>
+    <div class="pbox">
+      <div class="phead"><div class="pav">&#127917;</div><div><div class="pname">CHAOS-CHAN</div><div style="font-size:10px;color:var(--muted);">Your chaotic anime guide</div></div></div>
+      <div class="pquote" id="pQuote">"Spin the wheel, coward. Your next obsession awaits."</div>
+    </div>
+  </div>
+  <div class="rpsec" style="flex:1;">
+    <div class="rlabel">Watchlist</div>
+    <div id="wlList"><div class="wl-empty">No saves yet &mdash; spin and bookmark!</div></div>
+  </div>
+</aside>
+</div>
+</div>
+<script>
+var DB = [
+  {t:"Your Lie in April",yr:"2014",type:"anime",eps:"22 eps",studio:"A-1 Pictures",img:"https://cdn.myanimelist.net/images/anime/3/67177.jpg",g:["drama","romance"],mood:["sad","beautiful"],disc:["popular"],r:"8.6",tr:92,hy:25,cr:8,pl:65,stream:["Netflix","Crunchyroll"],desc:'Kousei Arima, a piano prodigy, loses the ability to hear his own playing after his mother\'s death. Two years later, violinist Kaori drags him back toward music and toward feelings he buried long ago.',q:'You asked for emotional damage? Done. Here is Your Lie in April. You are welcome. I am sorry.'},
+  {t:"Violet Evergarden",yr:"2018",type:"anime",eps:"13 eps",studio:"Kyoto Animation",img:"https://cdn.myanimelist.net/images/anime/1795/95088.jpg",g:["drama","romance"],mood:["sad","beautiful"],disc:["popular"],r:"8.9",tr:80,hy:15,cr:5,pl:60,stream:["Netflix"],desc:'A former child soldier with mechanical arms becomes a ghostwriter who transcribes people\'s deepest emotions into letters. Through each commission she slowly learns what love means.',q:'Violet Evergarden will make you sob and then thank me for it. You were warned.'},
+  {t:"Clannad: After Story",yr:"2008",type:"anime",eps:"24 eps",studio:"Kyoto Animation",img:"https://cdn.myanimelist.net/images/anime/1299/110774.jpg",g:["drama","romance","slice of life"],mood:["sad","beautiful","cozy"],disc:["classic"],r:"9.1",tr:99,hy:10,cr:12,pl:70,stream:["Crunchyroll","Funimation"],desc:'Tomoya and Nagisa navigate adult life together — work, marriage, and choices that cannot be undone. One of anime\'s most devastating explorations of love, loss, and what family really means.',q:'Clannad After Story broke me. I have never recovered. Neither will you. Enjoy!'},
+  {t:"Anohana",yr:"2011",type:"anime",eps:"11 eps",studio:"A-1 Pictures",img:"https://cdn.myanimelist.net/images/anime/4/75311.jpg",g:["drama","supernatural"],mood:["sad","beautiful"],disc:["classic"],r:"8.5",tr:95,hy:10,cr:5,pl:55,stream:["Crunchyroll","Netflix"],desc:'Years after a childhood friend\'s death, her ghost appears to Jinta with one final wish. Fulfilling it means reuniting a fractured friend group who each blamed themselves for that summer day.',q:'Eleven episodes. Eleven years of therapy needed. Have fun!'},
+  {t:"Fruits Basket",yr:"2019",type:"anime",eps:"63 eps",studio:"TMS Entertainment",img:"https://cdn.myanimelist.net/images/anime/1447/99827.jpg",g:["drama","romance","slice of life","supernatural"],mood:["sad","beautiful","cozy"],disc:["popular"],r:"8.7",tr:70,hy:30,cr:10,pl:65,stream:["Crunchyroll","Funimation"],desc:'Orphaned Tohru Honda moves in with the Sohma family, cursed to transform into Chinese zodiac animals. What begins as warm slice-of-life slowly peels back layers of deep generational trauma.',q:'Fruits Basket will hug you and then destroy you from the inside. That is the deal.'},
+  {t:"Nana",yr:"2006",type:"anime",eps:"47 eps",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/1916/120836.jpg",g:["drama","romance","slice of life"],mood:["sad","beautiful"],disc:["classic","hidden gem"],r:"8.5",tr:88,hy:30,cr:15,pl:70,stream:["Netflix"],desc:'Two very different young women both named Nana share an apartment in Tokyo. One chases rock band dreams, the other chases a boyfriend. An honest portrait of your twenties few stories ever reach.',q:'Nana will make you miss people you have never met. It is haunting. Watch it immediately.'},
+  {t:"March Comes in Like a Lion",yr:"2016",type:"anime",eps:"44 eps",studio:"Shaft",img:"https://cdn.myanimelist.net/images/anime/6/82898.jpg",g:["drama","slice of life","psychological"],mood:["sad","beautiful","cozy"],disc:["hidden gem"],r:"8.5",tr:70,hy:20,cr:5,pl:78,stream:["Crunchyroll","Netflix"],desc:'Teenage professional shogi player Rei Kiriyama drowns in depression and isolation. A warm family of three sisters slowly cracks open his shell in anime\'s most accurate portrayal of depression.',q:'March Comes in Like a Lion is the most honest anime about depression ever made. Genuinely healing.'},
+  {t:"Toradora!",yr:"2008",type:"anime",eps:"25 eps",studio:"J.C. Staff",img:"https://cdn.myanimelist.net/images/anime/13/22128.jpg",g:["romance","comedy","drama","slice of life"],mood:["funny","sad","cozy"],disc:["classic","popular"],r:"8.2",tr:50,hy:45,cr:20,pl:55,stream:["Crunchyroll","Netflix"],desc:'Gentle Ryuji and ferocious Taiga strike a deal to help each other pursue their crushes. A slow-burn romance that earns every single feeling it asks you to have.',q:'Toradora earns its ending completely. One of the best slow-burns ever written.'},
+  {t:"Kaguya-sama: Love is War",yr:"2019",type:"anime",eps:"37+ eps",studio:"A-1 Pictures",img:"https://cdn.myanimelist.net/images/anime/10/102898.jpg",g:["comedy","romance"],mood:["funny","cozy"],disc:["popular"],r:"8.5",tr:5,hy:80,cr:8,pl:60,stream:["Crunchyroll","Funimation"],desc:'Two brilliant student council members are too proud to confess their feelings, so every episode becomes an elaborate psychological war to make the other confess first. The funniest romance in years.',q:'Kaguya-sama is two idiots being unhinged instead of just saying feelings out loud. I relate deeply.'},
+  {t:"Ouran High School Host Club",yr:"2006",type:"anime",eps:"26 eps",studio:"Bones",img:"https://cdn.myanimelist.net/images/anime/12/22769.jpg",g:["comedy","romance","slice of life"],mood:["funny","cozy","beautiful"],disc:["classic","hidden gem"],r:"8.2",tr:5,hy:40,cr:10,pl:45,stream:["Netflix","Funimation"],desc:'Scholarship student Haruhi breaks a vase and is forced to join a club of beautiful boys who entertain female students. A perfectly balanced parody of shojo tropes that is also genuinely great.',q:'Ouran is the best shojo parody and also just a great show. Tamaki is pure chaos. Love him.'},
+  {t:"Skip and Loafer",yr:"2023",type:"anime",eps:"12 eps",studio:"P.A. Works",img:"https://cdn.myanimelist.net/images/anime/1622/133857.jpg",g:["romance","comedy","slice of life"],mood:["beautiful","cozy","funny"],disc:["popular","hidden gem"],r:"8.1",tr:10,hy:20,cr:5,pl:50,stream:["Crunchyroll"],desc:'Earnest small-town girl Mitsumi moves to Tokyo for high school with big dreams and immediately gets lost — rescued by the effortlessly popular Sousuke. A warm, drama-free coming-of-age story.',q:'Skip and Loafer is the kindest anime of 2023. Everyone in it is trying their best. Pure healing.'},
+  {t:"Oregairu",yr:"2013",type:"anime",eps:"38 eps",studio:"Brain's Base/Feel.",img:"https://cdn.myanimelist.net/images/anime/6/11887.jpg",g:["drama","romance","slice of life"],mood:["sad","beautiful"],disc:["popular","hidden gem"],r:"8.3",tr:45,hy:25,cr:10,pl:78,stream:["Crunchyroll"],desc:'Cynical loner Hachiman is forced to join a service club with the school\'s most beautiful and most isolated girls. A deceptively sharp examination of social facades, loneliness, and what it means to be genuine.',q:'Oregairu said what if the rom-com protagonist was a depressed misanthrope. Somehow it is perfect.'},
+  {t:"The Quintessential Quintuplets",yr:"2019",type:"anime",eps:"24 eps",studio:"Tezuka/Bibury Studio",img:"https://cdn.myanimelist.net/images/anime/2/92458.jpg",g:["romance","comedy"],mood:["funny","cozy"],disc:["popular"],r:"7.8",tr:5,hy:60,cr:15,pl:45,stream:["Crunchyroll","Netflix"],desc:'Broke genius Fuutarou is hired to tutor five identical sisters, all of whom are failing school and resistant to studying. A harem romance where the mystery of who he ends up marrying is revealed in the first episode.',q:'Quintuplets is shameless harem and genuinely charming. All five are great. Do not fight me.'},
+  {t:"Horimiya",yr:"2021",type:"anime",eps:"13 eps",studio:"CloverWorks",img:"https://cdn.myanimelist.net/images/anime/1812/110736.jpg",g:["romance","comedy","slice of life"],mood:["cozy","funny","beautiful"],disc:["popular"],r:"8.2",tr:5,hy:30,cr:5,pl:45,stream:["Funimation","Crunchyroll"],desc:'Popular girl Hori and tattooed loner Miyamura discover each other\'s secret home lives and fall in love with surprising speed. A refreshingly mature romance that skips the drama and just lets two people like each other.',q:'Horimiya said no will-they-won\'t-they nonsense and got together in episode 3. Respect.'},
+  {t:"Takagi-san",yr:"2018",type:"anime",eps:"36 eps",studio:"Shin-Ei Animation",img:"https://cdn.myanimelist.net/images/anime/1876/102428.jpg",g:["romance","comedy","slice of life"],mood:["funny","cozy","beautiful"],disc:["hidden gem"],r:"8.1",tr:2,hy:25,cr:5,pl:35,stream:["Crunchyroll"],desc:'Nishikata tries every day to tease classmate Takagi, who sees through every attempt and teases him right back. Twelve episodes of wholesome verbal sparring between two kids who are obviously in love.',q:'Takagi-san is the purest romantic comedy in existence. I cried at a middle school teasing scene.'},
+  {t:"Attack on Titan",yr:"2013",type:"anime",eps:"89 eps",studio:"MAPPA / WIT Studio",img:"https://cdn.myanimelist.net/images/anime/10/47347.jpg",g:["action","drama","horror","psychological"],mood:["dark","tense","hype"],disc:["popular"],r:"9.0",tr:95,hy:92,cr:5,pl:90,stream:["Crunchyroll","Funimation"],desc:'Humanity cowers behind walls to survive man-eating giants. Eren Yeager vows revenge after watching his mother devoured. What begins as survival horror evolves into a morally devastating geopolitical thriller with no heroes.',q:'AoT will eat your free time, your sleep, AND your moral compass. A genuine masterpiece.'},
+  {t:"Demon Slayer",yr:"2019",type:"anime",eps:"55+ eps",studio:"ufotable",img:"https://cdn.myanimelist.net/images/anime/1286/99889.jpg",g:["action","fantasy","drama"],mood:["hype","beautiful"],disc:["popular"],r:"8.7",tr:55,hy:97,cr:15,pl:50,stream:["Crunchyroll","Netflix"],desc:'After demons slaughter his family and transform his sister, Tanjiro trains to become a Demon Slayer. Known for jaw-dropping ufotable animation where every battle is a cinematic spectacle.',q:'The animation alone is worth your life. Ufotable cooked and we all got to eat.'},
+  {t:"Jujutsu Kaisen",yr:"2020",type:"anime",eps:"47+ eps",studio:"MAPPA",img:"https://cdn.myanimelist.net/images/anime/1171/109222.jpg",g:["action","fantasy","horror"],mood:["hype","dark"],disc:["popular"],r:"8.7",tr:70,hy:96,cr:10,pl:65,stream:["Crunchyroll"],desc:'Yuji Itadori swallows a cursed finger to save his friends and becomes host to the King of Curses. Now he must execute every remaining finger before being executed himself. MAPPA\'s fight choreo hits like a freight train.',q:'Gojo Satoru is the greatest character ever written. I will not elaborate. I will not.'},
+  {t:"Fullmetal Alchemist: Brotherhood",yr:"2009",type:"anime",eps:"64 eps",studio:"Bones",img:"https://cdn.myanimelist.net/images/anime/1223/96541.jpg",g:["action","drama","fantasy"],mood:["hype","sad","dark"],disc:["classic","popular"],r:"9.1",tr:75,hy:88,cr:5,pl:88,stream:["Crunchyroll","Netflix"],desc:'After a forbidden ritual costs Edward his arm and Alphonse his entire body, the brothers seek the Philosopher\'s Stone. A perfectly constructed story balancing epic action, dark philosophy, and genuine emotional payoff.',q:'FMA Brotherhood is a perfect anime. Literally perfect. I will not hear otherwise.'},
+  {t:"Hunter x Hunter",yr:"2011",type:"anime",eps:"148 eps",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/11/33657.jpg",g:["action","fantasy"],mood:["hype","dark"],disc:["classic","popular"],r:"9.0",tr:75,hy:90,cr:8,pl:88,stream:["Netflix","Crunchyroll"],desc:'Gon sets out to find his absentee father by becoming a Hunter. The series subverts shonen conventions at every turn, peaking with the Chimera Ant arc, a 60-episode meditation on humanity and genocide.',q:'HxH starts as a fun adventure and slowly becomes a philosophy dissertation. 10 out of 10.'},
+  {t:"Vinland Saga S1",yr:"2019",type:"anime",eps:"24 eps",studio:"WIT Studio",img:"https://cdn.myanimelist.net/images/anime/1500/103005.jpg",g:["action","historical","drama"],mood:["dark","tense","hype"],disc:["popular","hidden gem"],r:"8.8",tr:80,hy:78,cr:3,pl:85,stream:["Netflix","Prime Video"],desc:'Young Thorfinn witnesses his father\'s murder by the mercenary Askeladd and spends years chasing revenge across the Viking age. A stunning meditation on violence, honor, and whether war can be heroic.',q:'Askeladd is the greatest villain protagonist ever conceived. I said what I said.'},
+  {t:"Vinland Saga S2",yr:"2023",type:"anime",eps:"24 eps",studio:"MAPPA",img:"https://cdn.myanimelist.net/images/anime/1170/138986.jpg",g:["historical","drama","slice of life"],mood:["beautiful","sad","dark"],disc:["popular"],r:"9.0",tr:60,hy:30,cr:2,pl:92,stream:["Netflix","Prime Video"],desc:'Thorfinn, now a slave on a farm, has abandoned violence entirely. Season 2 is a radical anti-sequel about pacifism, healing, and rebuilding yourself after becoming the thing you hated.',q:'S2 is quieter than S1 and somehow more devastating. The greatest character arc in anime history.'},
+  {t:"Dororo",yr:"2019",type:"anime",eps:"24 eps",studio:"MAPPA",img:"https://cdn.myanimelist.net/images/anime/1879/99009.jpg",g:["action","historical","drama","supernatural"],mood:["dark","beautiful"],disc:["hidden gem"],r:"8.2",tr:70,hy:68,cr:5,pl:75,stream:["Prime Video","Crunchyroll"],desc:'A samurai lord sells his unborn son\'s body parts to 48 demons for power. The boy, born without limbs or senses, must kill each demon to reclaim them. Body-horror meets heartbreaking friendship.',q:'Dororo is criminally underrated. I will personally recommend it to everyone I meet forever.'},
+  {t:"Samurai Champloo",yr:"2004",type:"anime",eps:"26 eps",studio:"Manglobe",img:"https://cdn.myanimelist.net/images/anime/1827/119984.jpg",g:["action","historical","comedy"],mood:["hype","cozy"],disc:["classic","hidden gem"],r:"8.5",tr:30,hy:82,cr:10,pl:55,stream:["Funimation","Netflix"],desc:'A tea shop girl hires two rival swordsmen to find a sunflower samurai. Shinichiro Watanabe blends Edo-era Japan with hip-hop aesthetics in a road trip that is effortlessly, impossibly stylish.',q:'Hip-hop plus samurai plus Watanabe. You do not deserve how good this show is.'},
+  {t:"Berserk",yr:"1997",type:"anime",eps:"25 eps",studio:"OLM",img:"https://cdn.myanimelist.net/images/anime/12/31974.jpg",g:["action","drama","fantasy","horror"],mood:["dark","tense"],disc:["classic","hidden gem"],r:"8.7",tr:100,hy:72,cr:5,pl:85,stream:["Crunchyroll"],desc:'Guts joins the Band of the Hawk under the brilliant Griffith. Their bond and Griffith\'s all-consuming ambition set the stage for one of fiction\'s most brutal betrayals. The Eclipse awaits.',q:'Berserk built a beautiful friendship and burned it to ash. I am still not okay about it.'},
+  {t:"Mob Psycho 100",yr:"2016",type:"anime",eps:"37 eps",studio:"Bones",img:"https://cdn.myanimelist.net/images/anime/8/80356.jpg",g:["action","comedy","supernatural","psychological"],mood:["hype","funny"],disc:["popular","hidden gem"],r:"8.5",tr:40,hy:90,cr:8,pl:75,stream:["Crunchyroll","Netflix"],desc:'Mob is a middle schooler who is the most powerful psychic on earth and desperately wants to be normal. His suppressed emotions power a gauge that, at 100%, reshapes everything around him.',q:'Mob Psycho has the best animation of any shonen. I will die on this hill today.'},
+  {t:"One Punch Man",yr:"2015",type:"anime",eps:"24 eps",studio:"Madhouse/J.C.Staff",img:"https://cdn.myanimelist.net/images/anime/12/76049.jpg",g:["action","comedy","sci-fi"],mood:["hype","funny"],disc:["popular"],r:"8.7",tr:10,hy:97,cr:15,pl:60,stream:["Netflix","Crunchyroll"],desc:'Saitama trained so hard he can defeat any enemy with a single punch and is now completely bored. A razor-sharp parody of shonen conventions that somehow delivers some of anime\'s best fight choreography.',q:'One Punch Man is the funniest deconstruction of anime power fantasy ever made. Bald king.'},
+  {t:"My Hero Academia",yr:"2016",type:"anime",eps:"138+ eps",studio:"Bones",img:"https://cdn.myanimelist.net/images/anime/10/78745.jpg",g:["action","comedy","drama"],mood:["hype","beautiful"],disc:["popular"],r:"7.9",tr:45,hy:92,cr:20,pl:60,stream:["Crunchyroll","Netflix"],desc:'In a world where 80% of people have superpowers, quirkless Izuku Midoriya inherits the ability of the greatest hero alive. His journey through hero high school is a love letter to every underdog story.',q:'MHA starts as pure joy and slowly becomes genuinely heartbreaking. Deku deserved better.'},
+  {t:"Naruto",yr:"2002",type:"anime",eps:"220 eps",studio:"Pierrot",img:"https://cdn.myanimelist.net/images/anime/13/17405.jpg",g:["action","comedy","drama"],mood:["hype","sad","beautiful"],disc:["classic","popular"],r:"7.9",tr:55,hy:85,cr:30,pl:65,stream:["Netflix","Crunchyroll"],desc:'An orphan ninja boy shunned by his village for harboring a demon fox dreams of becoming Hokage. Naruto\'s journey from outcast to legend spans 220 episodes of friendship, loss, and iconic moments.',q:'Naruto filler is rough but the peak moments hit harder than almost anything else. Believe it.'},
+  {t:"Naruto: Shippuden",yr:"2007",type:"anime",eps:"500 eps",studio:"Pierrot",img:"https://cdn.myanimelist.net/images/anime/5/17407.jpg",g:["action","drama"],mood:["hype","sad","dark"],disc:["classic","popular"],r:"8.1",tr:70,hy:87,cr:25,pl:72,stream:["Netflix","Crunchyroll"],desc:'The sequel follows teenage Naruto facing Akatsuki, a criminal organization threatening the world. Contains some of anime\'s most emotionally devastating arcs — Jiraiya\'s death lives rent-free in viewers\' heads.',q:'Shippuden Pain arc is top 5 anime moments of all time. I will not hear arguments on this.'},
+  {t:"Dragon Ball Z",yr:"1989",type:"anime",eps:"291 eps",studio:"Toei Animation",img:"https://cdn.myanimelist.net/images/anime/1277/142248.jpg",g:["action","sci-fi"],mood:["hype"],disc:["classic","popular"],r:"8.1",tr:20,hy:96,cr:15,pl:40,stream:["Crunchyroll","Funimation"],desc:'Goku and friends defend Earth against increasingly powerful alien threats. The show that defined anime fighting for an entire generation and invented powering up so hard your hair changes color.',q:'DBZ invented screaming as a narrative device. Over 9000 percent iconic. No further questions.'},
+  {t:"One Piece",yr:"1999",type:"anime",eps:"1100+ eps",studio:"Toei Animation",img:"https://cdn.myanimelist.net/images/anime/6/73245.jpg",g:["action","comedy","adventure"],mood:["hype","funny","sad","beautiful"],disc:["classic","popular"],r:"8.7",tr:60,hy:90,cr:20,pl:80,stream:["Crunchyroll","Netflix"],desc:'Rubber-bodied Monkey D. Luffy sails the seas to find the One Piece and become King of the Pirates, collecting a ragtag crew. The longest-running and most emotionally ambitious shonen ever. The Marineford arc will break you.',q:'One Piece is 1100 episodes long and every single one matters. It is insane. Start now.'},
+  {t:"Bleach",yr:"2004",type:"anime",eps:"366 eps",studio:"Pierrot",img:"https://cdn.myanimelist.net/images/anime/3/40451.jpg",g:["action","supernatural"],mood:["hype","dark"],disc:["classic","popular"],r:"7.9",tr:40,hy:88,cr:20,pl:55,stream:["Crunchyroll"],desc:'High schooler Ichigo accidentally absorbs Soul Reaper powers and must protect the living from evil spirits. The Soul Society arc is pure adrenaline, and the TYBW finale finally gave the series the ending it deserved.',q:'Bleach peaked in Soul Society and TYBW proved it still had it. Phenomenal character design throughout.'},
+  {t:"Fairy Tail",yr:"2009",type:"anime",eps:"328 eps",studio:"A-1 Pictures",img:"https://cdn.myanimelist.net/images/anime/5/18179.jpg",g:["action","comedy","romance"],mood:["hype","funny","cozy"],disc:["popular"],r:"7.7",tr:25,hy:82,cr:30,pl:45,stream:["Crunchyroll","Netflix"],desc:'Wizard guild Fairy Tail takes on dangerous missions while bickering, getting in trouble, and protecting each other at all costs. Pure friendship-power shonen that never takes itself too seriously.',q:'Fairy Tail is chaotic every arc and I watch every arc. Zero regrets. Friendship wins again.'},
+  {t:"Black Clover",yr:"2017",type:"anime",eps:"170 eps",studio:"Pierrot",img:"https://cdn.myanimelist.net/images/anime/2/88336.jpg",g:["action","fantasy","comedy"],mood:["hype","funny"],disc:["popular"],r:"8.0",tr:25,hy:90,cr:25,pl:55,stream:["Crunchyroll"],desc:'Asta is born without magic in a world where everyone has it. Through pure physical training and a demonic anti-magic sword he aims to become Wizard King. Starts rough, becomes genuinely excellent.',q:'Black Clover rewards patience massively. Skip the first 20 episodes if you must. It gets incredible.'},
+  {t:"Assassination Classroom",yr:"2015",type:"anime",eps:"47 eps",studio:"Brain's Base/Lerche",img:"https://cdn.myanimelist.net/images/anime/8/31463.jpg",g:["action","comedy","drama"],mood:["funny","hype","beautiful","sad"],disc:["popular"],r:"8.1",tr:50,hy:80,cr:15,pl:65,stream:["Crunchyroll","Funimation"],desc:'A tentacled alien teacher tells his class they must assassinate him before graduation or he destroys Earth. What sounds ridiculous becomes a genuine meditation on great teaching and what students owe those who believe in them.',q:'AssClass made me cry over a yellow tentacle man. I feel absolutely no shame about this whatsoever.'},
+  {t:"Sword Art Online",yr:"2012",type:"anime",eps:"100+ eps",studio:"A-1 Pictures",img:"https://cdn.myanimelist.net/images/anime/11/39717.jpg",g:["action","romance","sci-fi"],mood:["hype","cozy"],disc:["popular"],r:"7.2",tr:30,hy:72,cr:45,pl:40,stream:["Netflix","Crunchyroll"],desc:'Ten thousand players are trapped inside the virtual reality MMORPG Sword Art Online — death in-game means death in real life. Kirito fights through 100 floors as the body count and stakes keep rising.',q:'SAO is comfort food anime. Is it perfect? No. Do I love it anyway? Absolutely yes I do.'},
+  {t:"Tower of God",yr:"2020",type:"anime",eps:"13+ eps",studio:"Telecom Animation Film",img:"https://cdn.myanimelist.net/images/anime/1/108351.jpg",g:["action","fantasy","mystery"],mood:["hype","dark","tense"],disc:["popular","hidden gem"],r:"7.9",tr:55,hy:82,cr:10,pl:78,stream:["Crunchyroll"],desc:'Bam enters a mysterious tower to chase his only friend Rachel, who climbed it without him. The tower grants any wish to whoever reaches the top but each floor is a test where failure means death.',q:'Tower of God has the most intriguing world-building in recent memory. Rachel is evil by the way.'},
+  {t:"That Time I Got Reincarnated as a Slime",yr:"2018",type:"anime",eps:"48+ eps",studio:"Eight Bit",img:"https://cdn.myanimelist.net/images/anime/1271/93995.jpg",g:["action","comedy","fantasy"],mood:["cozy","funny","hype"],disc:["popular"],r:"8.1",tr:10,hy:75,cr:15,pl:55,stream:["Crunchyroll","Netflix"],desc:'A man is reincarnated as a slime monster with overpowered abilities and a talent for making friends. He builds a peaceful nation of monsters with himself as benevolent ruler. The ultimate cozy power fantasy done right.',q:'Rimuru Tempest is the most likable protagonist in isekai history. This is not up for debate at all.'},
+  {t:"The Rising of the Shield Hero",yr:"2019",type:"anime",eps:"50+ eps",studio:"Kinema Citrus",img:"https://cdn.myanimelist.net/images/anime/1245/99842.jpg",g:["action","fantasy","drama"],mood:["dark","hype"],disc:["popular"],r:"8.0",tr:50,hy:80,cr:20,pl:60,stream:["Crunchyroll"],desc:'Naofumi is summoned to another world as the Shield Hero and immediately falsely accused and ostracized. Forced to start from zero, his slow rise from rock bottom into power is deeply satisfying.',q:'Shield Hero scratches the revenge itch perfectly. Season 1 is peak bitter underdog energy.'},
+  {t:"Cowboy Bebop",yr:"1998",type:"anime",eps:"26 eps",studio:"Sunrise",img:"https://cdn.myanimelist.net/images/anime/4/19644.jpg",g:["action","sci-fi","mystery"],mood:["beautiful","dark","cozy"],disc:["classic"],r:"8.7",tr:60,hy:65,cr:5,pl:82,stream:["Netflix","Funimation"],desc:'Bounty hunters drift through a colonized solar system aboard the Bebop, each running from something in their past. Watanabe\'s masterpiece blends jazz, blues, and noir into the coolest 26 episodes ever animated.',q:'Cowboy Bebop is the closest anime has ever gotten to pure cinema. See you space cowboy.'},
+  {t:"Trigun",yr:"1998",type:"anime",eps:"26 eps",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/10/9142.jpg",g:["action","comedy","sci-fi"],mood:["hype","funny","sad"],disc:["classic","hidden gem"],r:"8.2",tr:65,hy:75,cr:20,pl:70,stream:["Crunchyroll"],desc:'Vash the Stampede has a huge bounty on his head and a reputation for causing devastation but is actually a pacifist goofball who refuses to kill anyone. A space western that pivots from comedy to tragedy beautifully.',q:'Trigun starts goofy and ends devastatingly. One of anime\'s greatest tonal pivots.'},
+  {t:"Cyberpunk: Edgerunners",yr:"2022",type:"anime",eps:"10 eps",studio:"Studio Trigger",img:"https://cdn.myanimelist.net/images/anime/1818/126435.jpg",g:["action","sci-fi","drama","romance"],mood:["hype","sad","beautiful","dark"],disc:["popular","hidden gem"],r:"8.7",tr:90,hy:92,cr:5,pl:72,stream:["Netflix"],desc:'Street kid David Martinez becomes an edgerunner mercenary in neon-soaked Night City after tragedy strikes his family. Studio Trigger\'s 10-episode gut-punch is the best video game adaptation ever made.',q:'Edgerunners made me reinstall the game and cry twice. Peak anime in just ten episodes.'},
+  {t:"Arcane",yr:"2021",type:"anime",eps:"18 eps",studio:"Fortiche Productions",img:"https://cdn.myanimelist.net/images/anime/1801/129164.jpg",g:["action","drama","sci-fi","psychological"],mood:["beautiful","dark","sad","tense"],disc:["popular"],r:"9.0",tr:80,hy:85,cr:5,pl:88,stream:["Netflix"],desc:'Sisters Vi and Jinx are torn apart by the politics and trauma separating the gleaming city Piltover from its oppressed undercity. Netflix\'s League of Legends adaptation is widely considered the best animated series ever made.',q:'Arcane is not just the best animated show. It is one of the best shows of any kind. Period.'},
+  {t:"Chainsaw Man",yr:"2022",type:"anime",eps:"12 eps",studio:"MAPPA",img:"https://cdn.myanimelist.net/images/anime/1806/126216.jpg",g:["action","horror","comedy"],mood:["hype","dark","funny"],disc:["popular"],r:"8.5",tr:70,hy:92,cr:20,pl:65,stream:["Crunchyroll"],desc:'Destitute teen Denji gets killed and resurrected as the Chainsaw Man, a devil-human hybrid. He joins a government agency hunting devils, chasing simple dreams like eating bread while chaos constantly unfolds.',q:'Chainsaw Man has the most unhinged protagonist in shonen history. I love him dearly.'},
+  {t:"Spy x Family",yr:"2022",type:"anime",eps:"37+ eps",studio:"WIT / CloverWorks",img:"https://cdn.myanimelist.net/images/anime/1441/122795.jpg",g:["comedy","action","slice of life"],mood:["funny","cozy","hype"],disc:["popular"],r:"8.2",tr:10,hy:70,cr:5,pl:45,stream:["Crunchyroll"],desc:'A spy must create a fake family for a mission: he adopts a telepathic girl who knows everything, and marries an assassin who does not know he is a spy. The warmest action-comedy of the decade.',q:'Anya is the greatest character in all of fiction. I will not be taking any questions on this.'},
+  {t:"Blue Lock",yr:"2022",type:"anime",eps:"24+ eps",studio:"Eight Bit",img:"https://cdn.myanimelist.net/images/anime/1375/122872.jpg",g:["sports","psychological","action"],mood:["hype","tense","dark"],disc:["popular"],r:"8.4",tr:30,hy:96,cr:15,pl:68,stream:["Crunchyroll"],desc:'300 high school strikers are locked in a facility and forced to compete in elimination matches for the chance to represent Japan. Sports anime taken to a hyper-competitive, ego-fueled, almost dystopian extreme.',q:'Blue Lock is soccer anime where everyone is a narcissist. Somehow that is absolutely perfect.'},
+  {t:"Dr. Stone",yr:"2019",type:"anime",eps:"57+ eps",studio:"TMS Entertainment",img:"https://cdn.myanimelist.net/images/anime/1613/102576.jpg",g:["action","sci-fi","comedy"],mood:["hype","funny"],disc:["popular"],r:"8.3",tr:20,hy:85,cr:15,pl:72,stream:["Crunchyroll","Netflix"],desc:'After all of humanity is petrified for 3700 years, teen science genius Senku awakens and sets out to rebuild civilization from scratch using only scientific knowledge. Part science lesson, part shonen battle.',q:'Dr. Stone made science genuinely HYPE. Ten billion percent. I learned actual chemistry from this show.'},
+  {t:"Overlord",yr:"2015",type:"anime",eps:"52 eps",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/7/88019.jpg",g:["action","fantasy","comedy"],mood:["hype","funny","dark"],disc:["popular"],r:"7.9",tr:25,hy:82,cr:20,pl:60,stream:["Crunchyroll"],desc:'When a beloved MMORPG shuts down, player Momonga stays logged in until the end and the NPC characters gain consciousness. He becomes the most powerful being in a now-real fantasy world while hiding his confusion.',q:'Overlord is an isekai where the protagonist is the final boss. That is the pitch. It works perfectly.'},
+  {t:"Lycoris Recoil",yr:"2022",type:"anime",eps:"13 eps",studio:"A-1 Pictures",img:"https://cdn.myanimelist.net/images/anime/1150/123642.jpg",g:["action","comedy"],mood:["hype","funny","cozy"],disc:["popular","hidden gem"],r:"8.2",tr:35,hy:90,cr:10,pl:55,stream:["Crunchyroll"],desc:'Two girl agents — one a pacifist prodigy, one an efficient killing machine — run a fake cafe as a front for their operations. A perfectly balanced blend of girl-duo banter and genuinely thrilling gunplay.',q:'Lycoris Recoil invented the genre of cozy action and it is incredible. Chisato is a total menace.'},
+  {t:"Zom 100",yr:"2023",type:"anime",eps:"12 eps",studio:"Bug Films",img:"https://cdn.myanimelist.net/images/anime/1232/136840.jpg",g:["comedy","action","horror"],mood:["hype","funny","cozy"],disc:["popular","hidden gem"],r:"7.8",tr:20,hy:85,cr:15,pl:45,stream:["Netflix"],desc:'A burned-out corporate drone wakes up to a zombie apocalypse and realizes he never has to go to work again. The most joyful zombie anime imaginable: a bucket list adventure celebrating life by surrounding it with the undead.',q:'Zom 100 reframes zombies as freedom. I have never been so happy watching people run from corpses.'},
+  {t:"Neon Genesis Evangelion",yr:"1995",type:"anime",eps:"26 eps",studio:"Gainax",img:"https://cdn.myanimelist.net/images/anime/1410/106771.jpg",g:["mecha","psychological","sci-fi"],mood:["dark","beautiful","tense"],disc:["classic"],r:"8.5",tr:98,hy:65,cr:15,pl:97,stream:["Netflix"],desc:'Teenager Shinji is forced to pilot a giant mecha against alien Angels. What starts as robots-versus-monsters deconstructs into a brutal examination of depression, abandonment, and the terror of human connection.',q:'NGE is a love letter to mental illness wrapped in giant robots. An undeniable cultural monument.'},
+  {t:"Steins;Gate",yr:"2011",type:"anime",eps:"24 eps",studio:"White Fox",img:"https://cdn.myanimelist.net/images/anime/5/73199.jpg",g:["sci-fi","psychological","drama"],mood:["tense","dark","hype"],disc:["classic","popular"],r:"9.1",tr:85,hy:75,cr:20,pl:95,stream:["Crunchyroll","Funimation"],desc:'Self-proclaimed mad scientist Okabe accidentally invents time travel using a microwave. When he uses it too liberally he triggers catastrophic butterfly effects and must relive his worst moments to save those he loves.',q:'Steins Gate made me afraid of microwaves. El Psy Kongroo. You will suffer happily.'},
+  {t:"Death Note",yr:"2006",type:"anime",eps:"37 eps",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/9/9453.jpg",g:["psychological","mystery","supernatural"],mood:["tense","dark"],disc:["classic","popular"],r:"8.6",tr:35,hy:82,cr:15,pl:85,stream:["Netflix","Crunchyroll"],desc:'Genius student Light Yagami finds a notebook that kills anyone whose name is written in it. Deciding to become god of a new world, he enters a deadly psychological chess match with the greatest detective alive.',q:'Death Note is a power fantasy for anyone who thinks they are the smartest in the room.'},
+  {t:"Puella Magi Madoka Magica",yr:"2011",type:"anime",eps:"12 eps",studio:"Shaft",img:"https://cdn.myanimelist.net/images/anime/9/50059.jpg",g:["psychological","horror","fantasy"],mood:["dark","beautiful","sad"],disc:["classic","hidden gem"],r:"8.4",tr:95,hy:55,cr:5,pl:88,stream:["Crunchyroll"],desc:'Middle schooler Madoka is offered a wish in exchange for becoming a magical girl. What seems like a delightful premise is a trap that dismantles the magical girl genre in increasingly horrifying ways.',q:'It is a cute magical girl show. It is completely fine. Everything is totally fine. Help me.'},
+  {t:"Code Geass",yr:"2006",type:"anime",eps:"50 eps",studio:"Sunrise",img:"https://cdn.myanimelist.net/images/anime/5/50331.jpg",g:["mecha","psychological","action"],mood:["tense","dark","hype"],disc:["classic"],r:"8.7",tr:80,hy:85,cr:20,pl:90,stream:["Funimation","Netflix"],desc:'Exiled prince Lelouch gains the power of absolute obedience and leads a rebellion against the empire that destroyed his family. A political thriller with chess-like strategy and one of anime\'s most polarizing finales.',q:'Code Geass has the best villain protagonist and the most devastating ending. I sobbed for hours.'},
+  {t:"Gurren Lagann",yr:"2007",type:"anime",eps:"27 eps",studio:"Gainax",img:"https://cdn.myanimelist.net/images/anime/4/5123.jpg",g:["mecha","action","sci-fi"],mood:["hype","beautiful"],disc:["classic"],r:"8.7",tr:55,hy:99,cr:25,pl:60,stream:["Netflix","Crunchyroll"],desc:'Simon and Kamina dig upward from their underground village and break through to a sky they have never seen. Gainax\'s maximalist response to mecha conventions is pure unhinged passion and impossible scale.',q:'BELIEVE IN THE ME WHO BELIEVES IN YOU. This anime is a direct serotonin injection.'},
+  {t:"Monster",yr:"2004",type:"anime",eps:"74 eps",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/10/18793.jpg",g:["mystery","psychological","horror"],mood:["tense","dark"],disc:["classic","hidden gem"],r:"8.8",tr:65,hy:70,cr:5,pl:95,stream:["Netflix"],desc:'Dr. Tenma saves a shot boy over a politician and later discovers the boy grew up to become a serial killer. He abandons his career to hunt down the monster he created. Urasawa\'s masterwork in slow-burn tension.',q:'Monster is 74 episodes of perfection. Not a single frame is wasted. A crime to skip this.'},
+  {t:"Re:Zero",yr:"2016",type:"anime",eps:"50+ eps",studio:"White Fox",img:"https://cdn.myanimelist.net/images/anime/1522/128039.jpg",g:["fantasy","psychological","horror"],mood:["dark","tense"],disc:["popular"],r:"8.3",tr:88,hy:72,cr:20,pl:82,stream:["Crunchyroll"],desc:'Subaru is transported to a fantasy world and discovers he returns from death every time he dies. Forced to relive his worst moments, he must figure out how to save everyone while losing his mind completely.',q:'Re Zero weaponizes the respawn mechanic as psychological torture. Horrifying. Love it.'},
+  {t:"The Promised Neverland S1",yr:"2019",type:"anime",eps:"12 eps",studio:"CloverWorks",img:"https://cdn.myanimelist.net/images/anime/1125/96515.jpg",g:["mystery","psychological","horror"],mood:["tense","dark","hype"],disc:["popular"],r:"8.7",tr:80,hy:92,cr:5,pl:80,stream:["Crunchyroll","Netflix"],desc:'Three gifted orphans at a beautiful orphanage discover the horrifying truth about what they are. A masterclass in escalating dread, cat-and-mouse tension, and the terror of knowing too much.',q:'Season 1 only. I am protecting you. Trust me on this one. Season 1 only.'},
+  {t:"No Game No Life",yr:"2014",type:"anime",eps:"12 eps",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/5/65187.jpg",g:["fantasy","sci-fi","comedy"],mood:["hype","funny"],disc:["popular","hidden gem"],r:"7.9",tr:5,hy:88,cr:35,pl:65,stream:["Crunchyroll"],desc:'Sibling genius gamers Sora and Shiro are transported to Disboard where all conflict is resolved through games. With humanity\'s fate on the line, they play their way toward the game-god himself.',q:'NGNL is shameless wish fulfillment and I am utterly here for it. Zero regrets whatsoever.'},
+  {t:"Kaiji",yr:"2007",type:"anime",eps:"26 eps",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/1703/93459.jpg",g:["psychological","mystery","drama"],mood:["tense","dark"],disc:["classic","hidden gem"],r:"8.4",tr:60,hy:85,cr:5,pl:88,stream:["Netflix"],desc:'Debt-ridden loser Kaiji is tricked onto a gambling cruise where losing means enslavement. A masterclass in tension and suspense where every game is a white-knuckle exercise in psychology and desperation.',q:'Kaiji made rock-paper-scissors the most stressful thing I have ever watched in my entire life.'},
+  {t:"Akagi",yr:"2005",type:"anime",eps:"26 eps",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/3/9158.jpg",g:["psychological","mystery"],mood:["tense","dark"],disc:["classic","hidden gem"],r:"8.2",tr:30,hy:70,cr:5,pl:85,stream:["Netflix"],desc:'A teenage runaway stumbles into a mahjong game against yakuza and reveals a terrifying natural genius. Fukumoto\'s signature art style and genius-versus-darkness storytelling at its absolute finest.',q:'Akagi is mahjong as psychological warfare. You do not need to know mahjong to love this.'},
+  {t:"Classroom of the Elite",yr:"2017",type:"anime",eps:"37+ eps",studio:"Lerche",img:"https://cdn.myanimelist.net/images/anime/4/92941.jpg",g:["psychological","mystery","drama"],mood:["tense","dark"],disc:["popular","hidden gem"],r:"7.9",tr:30,hy:78,cr:20,pl:82,stream:["Crunchyroll","Funimation"],desc:'At a school where students are ranked purely by merit, emotionless genius Ayanokoji secretly manipulates everyone around him to survive. A cold, calculating psychological thriller dressed as a school anime.',q:'Ayanokoji is the most unsettling protagonist in anime. He makes Light Yagami look warm and friendly.'},
+  {t:"Odd Taxi",yr:"2021",type:"anime",eps:"13 eps",studio:"P.I.C.S. / OLM",img:"https://cdn.myanimelist.net/images/anime/1927/112042.jpg",g:["mystery","psychological"],mood:["dark","tense"],disc:["hidden gem"],r:"8.5",tr:40,hy:72,cr:5,pl:92,stream:["Crunchyroll"],desc:'A middle-aged walrus taxi driver in a world of anthropomorphic animals gets drawn into a missing girl case that connects every passenger he carries. The tightest mystery plotting in all of anime history.',q:'Odd Taxi is the best mystery anime I have ever seen. A walrus solved a conspiracy. Incredible stuff.'},
+  {t:"Ergo Proxy",yr:"2006",type:"anime",eps:"23 eps",studio:"Manglobe",img:"https://cdn.myanimelist.net/images/anime/1555/106189.jpg",g:["psychological","sci-fi","mystery"],mood:["dark","tense","beautiful"],disc:["classic","hidden gem"],r:"7.9",tr:55,hy:55,cr:5,pl:90,stream:["Funimation"],desc:'In a domed city where humans and androids coexist, inspector Re-l Mayer investigates android crimes and discovers a conspiracy involving god-like beings called Proxies. Dense, philosophical cyberpunk noir.',q:'Ergo Proxy will make you feel smart and confused simultaneously. That is intentional and perfect.'},
+  {t:"Texhnolyze",yr:"2003",type:"anime",eps:"22 eps",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/1535/106194.jpg",g:["psychological","sci-fi","action"],mood:["dark"],disc:["hidden gem"],r:"8.0",tr:88,hy:40,cr:2,pl:95,stream:["Funimation"],desc:'In an underground city run by competing factions, a man with severed limbs receives experimental cybernetic replacements. One of anime\'s most desolate and nihilistic works — almost no dialogue for the first three episodes.',q:'Texhnolyze is the most oppressive anime I have watched. Ten out of ten for those who dare.'},
+  {t:"Heavenly Delusion",yr:"2023",type:"anime",eps:"13 eps",studio:"Production I.G",img:"https://cdn.myanimelist.net/images/anime/1547/134940.jpg",g:["sci-fi","mystery","action","horror"],mood:["dark","tense","hype"],disc:["hidden gem"],r:"8.4",tr:70,hy:75,cr:8,pl:88,stream:["Disney+"],desc:'Two storylines run in parallel: one inside a utopian facility for special children, one in post-apocalyptic Japan where a boy and girl search for heaven. The mystery of how they connect is one of anime\'s best puzzle boxes.',q:'Heavenly Delusion is the most underrated anime of 2023. The mystery construction is exquisite.'},
+  {t:"Oshi no Ko",yr:"2023",type:"anime",eps:"11+ eps",studio:"Doga Kobo",img:"https://cdn.myanimelist.net/images/anime/1812/134736.jpg",g:["drama","psychological","mystery"],mood:["dark","hype","tense"],disc:["popular"],r:"8.7",tr:80,hy:78,cr:15,pl:82,stream:["HIDIVE","Crunchyroll"],desc:'A doctor reborn as his idol\'s child must navigate the brutal entertainment industry while unraveling who killed his mother. A searing critique of idol culture wrapped in a mystery thriller unlike any other.',q:'Oshi no Ko has one of the greatest episode ones in anime history. Non-negotiable.'},
+  {t:"86 - Eighty Six",yr:"2021",type:"anime",eps:"23 eps",studio:"A-1 Pictures",img:"https://cdn.myanimelist.net/images/anime/1987/117507.jpg",g:["action","sci-fi","drama","mecha"],mood:["dark","sad","hype"],disc:["hidden gem"],r:"8.3",tr:85,hy:78,cr:8,pl:82,stream:["Crunchyroll"],desc:'A republic claims no one dies in its war, but an ethnic minority pilots the so-called unmanned units as disposable soldiers. A white-haired officer makes contact with a squadron that has accepted its fate.',q:'86 is a war story about erasure and dignity. One of the most underrated shows in years.'},
+  {t:"Pluto",yr:"2023",type:"anime",eps:"8 eps",studio:"Netflix Animation",img:"https://cdn.myanimelist.net/images/anime/1245/140165.jpg",g:["sci-fi","mystery","psychological","drama"],mood:["dark","sad","beautiful","tense"],disc:["popular","hidden gem"],r:"8.8",tr:80,hy:65,cr:3,pl:90,stream:["Netflix"],desc:'A reimagining of Astro Boy\'s most famous arc — a robot detective investigates the murders of the world\'s seven greatest robots. Urasawa adapts Tezuka into a haunting meditation on war, hatred, and whether machines can grieve.',q:'Pluto is the most emotionally intelligent sci-fi anime I have seen. Eight episodes of perfection.'},
+  {t:"Bungo Stray Dogs",yr:"2016",type:"anime",eps:"60+ eps",studio:"Bones",img:"https://cdn.myanimelist.net/images/anime/6/79719.jpg",g:["action","supernatural","mystery"],mood:["hype","dark","funny"],disc:["popular"],r:"7.9",tr:45,hy:80,cr:15,pl:68,stream:["Crunchyroll"],desc:'Real-life literary figures reimagined as superpowered agents fight crime in Yokohama. Osamu Dazai, Fyodor Dostoevsky, and Herman Melville with special abilities. Half comedy, half surprisingly dark thriller.',q:'Bungo Stray Dogs named a character Osamu Dazai and gave him suicide jokes. I love anime so much.'},
+  {t:"Kakegurui",yr:"2017",type:"anime",eps:"24 eps",studio:"MAPPA",img:"https://cdn.myanimelist.net/images/anime/12/93553.jpg",g:["psychological","mystery"],mood:["tense","dark","funny"],disc:["popular"],r:"7.4",tr:20,hy:85,cr:20,pl:60,stream:["Netflix"],desc:'At a school where social hierarchy is determined by gambling, transfer student Yumeko Jabami arrives — and she is absolutely, terrifyingly addicted to the thrill of risk itself. A maximalist fever dream of faces.',q:'Kakegurui is unhinged in the most entertaining possible way. Yumeko is a menace. Absolutely perfect.'},
+  {t:"91 Days",yr:"2016",type:"anime",eps:"13 eps",studio:"Shuka",img:"https://cdn.myanimelist.net/images/anime/13/82388.jpg",g:["action","historical","drama","mystery"],mood:["dark","tense"],disc:["hidden gem"],r:"7.9",tr:70,hy:70,cr:5,pl:78,stream:["Crunchyroll"],desc:'During Prohibition, Angelo infiltrates the mafia family that murdered his parents under a false identity, systematically eliminating them one by one. A tight revenge story modelled on classic crime fiction. No superpowers.',q:'91 Days is a Prohibition-era revenge thriller with no magic. Just mafia. Criminally underrated gem.'},
+  {t:"Banana Fish",yr:"2018",type:"anime",eps:"24 eps",studio:"MAPPA",img:"https://cdn.myanimelist.net/images/anime/2/92533.jpg",g:["action","drama","mystery"],mood:["dark","sad","tense"],disc:["popular","hidden gem"],r:"8.6",tr:88,hy:75,cr:5,pl:80,stream:["Prime Video","Funimation"],desc:'Gang leader Ash Lynx uncovers a conspiracy connected to a mysterious drug while forming an unlikely bond with a Japanese photographer\'s assistant. A brutal story about trauma, power, and the people we choose as family.',q:'Banana Fish will break your heart and never give it back. You have been warned officially.'},
+  {t:"Konosuba",yr:"2016",type:"anime",eps:"20+ eps",studio:"Deen / J.C. Staff",img:"https://cdn.myanimelist.net/images/anime/12/77066.jpg",g:["comedy","fantasy"],mood:["funny","cozy"],disc:["popular"],r:"8.2",tr:2,hy:88,cr:30,pl:30,stream:["Crunchyroll"],desc:'Slacker Kazuma is reborn in a fantasy world with the worst possible party: a useless goddess, a one-spell mage, and a masochistic crusader. A loving parody of isekai tropes with genuine heart underneath.',q:'Konosuba is a disaster party and I would die for all of them. Aqua is useless by the way.'},
+  {t:"Gintama",yr:"2006",type:"anime",eps:"367 eps",studio:"Sunrise",img:"https://cdn.myanimelist.net/images/anime/3/72078.jpg",g:["comedy","action","sci-fi"],mood:["funny","hype","sad"],disc:["classic","hidden gem"],r:"8.9",tr:50,hy:85,cr:40,pl:70,stream:["Crunchyroll"],desc:'In Edo-era Japan overrun by aliens, samurai Gintoki runs an odd-jobs business. Legendary for breaking the fourth wall, parodying every anime, and then without warning delivering some of the medium\'s most devastating arcs.',q:'Gintama will make you cry laughing and then just cry. 367 episodes. Worth every single second.'},
+  {t:"Bocchi the Rock!",yr:"2022",type:"anime",eps:"12 eps",studio:"CloverWorks",img:"https://cdn.myanimelist.net/images/anime/1448/127956.jpg",g:["comedy","slice of life","drama"],mood:["funny","cozy","beautiful"],disc:["popular","hidden gem"],r:"8.7",tr:20,hy:65,cr:10,pl:50,stream:["Crunchyroll"],desc:'Friendless and deeply anxious Hitori Goto is accidentally recruited into a band. CloverWorks turns her social anxiety into some of the most inventive visual comedy the medium has ever produced.',q:'Bocchi the Rock is anxiety as comedy art. I have never related to a character more in my life.'},
+  {t:"Barakamon",yr:"2014",type:"anime",eps:"12 eps",studio:"Kinema Citrus",img:"https://cdn.myanimelist.net/images/anime/4/64898.jpg",g:["comedy","slice of life","drama"],mood:["cozy","funny","beautiful"],disc:["hidden gem"],r:"8.2",tr:5,hy:20,cr:5,pl:40,stream:["Funimation"],desc:'After punching a critic, calligrapher Seishuu is exiled to a remote island. Relentless village children led by the irrepressible Naru dismantle his perfectionism and teach him what meaningful creation actually requires.',q:'Barakamon is pure serotonin. Your antidepressant is an anime. Accept this and heal yourself.'},
+  {t:"Mushishi",yr:"2005",type:"anime",eps:"26 eps",studio:"Artland",img:"https://cdn.myanimelist.net/images/anime/3/13570.jpg",g:["mystery","supernatural","slice of life"],mood:["beautiful","cozy","dark"],disc:["classic","hidden gem"],r:"8.7",tr:25,hy:10,cr:2,pl:70,stream:["Crunchyroll"],desc:'Ginko wanders Japan studying Mushi, primordial lifeforms invisible to most humans. Each standalone episode is a melancholy short story about the collision between the natural and supernatural world.',q:'Watch Mushishi at 2am alone. You will transcend. You will never quite come back down.'},
+  {t:"Natsume's Book of Friends",yr:"2008",type:"anime",eps:"74 eps",studio:"Brain's Base",img:"https://cdn.myanimelist.net/images/anime/7/20409.jpg",g:["supernatural","slice of life","drama"],mood:["beautiful","cozy","sad"],disc:["hidden gem"],r:"8.5",tr:30,hy:10,cr:2,pl:55,stream:["Crunchyroll"],desc:'Natsume Takashi can see spirits and inherits his grandmother\'s book containing the names of spirits she bound. Each episode he returns a name, and each spirit carries a story. Gentle, melancholy, and quietly magnificent.',q:'Natsume is the most soothing anime in existence. Pure healing energy for your entire soul.'},
+  {t:"Sweetness and Lightning",yr:"2016",type:"anime",eps:"12 eps",studio:"TMS Entertainment",img:"https://cdn.myanimelist.net/images/anime/6/82898.jpg",g:["comedy","slice of life"],mood:["cozy","beautiful"],disc:["hidden gem"],r:"7.9",tr:10,hy:15,cr:5,pl:30,stream:["Crunchyroll"],desc:'After losing his wife, single father and teacher Kouhei tries to connect with his young daughter through cooking, learning recipes from one of his students. Gentle anime about grief, parenthood, and comfort in a shared meal.',q:'Wholesome dad cooking show. I am crying happy tears. This genuinely fixed something in me.'},
+  {t:"Dungeon Meshi",yr:"2024",type:"anime",eps:"24 eps",studio:"Studio Trigger",img:"https://cdn.myanimelist.net/images/anime/1578/138949.jpg",g:["fantasy","comedy","adventure"],mood:["funny","cozy","beautiful"],disc:["popular"],r:"8.7",tr:15,hy:65,cr:5,pl:72,stream:["Netflix"],desc:'Broke adventurer Laios decides the only way to survive the dungeon is to cook and eat the monsters inside it. What sounds grim is actually the most wholesome, inventive fantasy series in years. Trigger cooked.',q:'Dungeon Meshi taught me monster ecology and how to cook a dragon. Ten out of ten practical skills.'},
+  {t:"Frieren: Beyond Journey's End",yr:"2023",type:"anime",eps:"28+ eps",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/1015/138006.jpg",g:["fantasy","drama","slice of life"],mood:["beautiful","sad","cozy"],disc:["popular"],r:"9.1",tr:50,hy:35,cr:3,pl:85,stream:["Crunchyroll"],desc:'After defeating the Demon King, elven mage Frieren lives on for decades — only slowly realizing she never truly knew her companions before they died. A meditation on grief, memory, and what makes a life meaningful.',q:'Frieren is about an elf learning to grieve. I cried in episode one. It is a genuine masterpiece.'},
+  {t:"Urusei Yatsura",yr:"2022",type:"anime",eps:"46 eps",studio:"David Production",img:"https://cdn.myanimelist.net/images/anime/1552/124936.jpg",g:["comedy","romance","supernatural"],mood:["funny","cozy"],disc:["popular","hidden gem"],r:"7.8",tr:5,hy:55,cr:20,pl:40,stream:["HIDIVE"],desc:'Earth is saved from alien invasion when lecherous Ataru wins a game of tag against alien princess Lum, who falls in love with him and moves in. The remake of Rumiko Takahashi\'s original classic is funny and endlessly charming.',q:'Lum is the original anime waifu and she is genuinely excellent. The remake does her full justice.'},
+  {t:"Haikyuu!!",yr:"2014",type:"anime",eps:"85 eps",studio:"Production I.G",img:"https://cdn.myanimelist.net/images/anime/7/76014.jpg",g:["sports","comedy","drama"],mood:["hype","funny","beautiful"],disc:["popular"],r:"8.7",tr:25,hy:99,cr:10,pl:55,stream:["Netflix","Crunchyroll"],desc:'Short-statured Shoyo Hinata dreams of volleyball greatness. After a humiliating loss he ends up at the same school as his rival and they must become teammates. Haikyuu makes volleyball the most thrilling thing you will watch.',q:'I did not care about volleyball. I now desperately care about volleyball. Thank you Haikyuu.'},
+  {t:"Hajime no Ippo",yr:"2000",type:"anime",eps:"75+ eps",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/1745/121500.jpg",g:["sports","action","comedy"],mood:["hype","funny"],disc:["classic"],r:"8.8",tr:35,hy:97,cr:15,pl:60,stream:["Crunchyroll"],desc:'Constantly bullied Makunouchi Ippo is saved by boxer Takamura and discovers a natural talent for the sport. His journey from trembling novice to world contender is one of anime\'s greatest underdog stories.',q:'Ippo is the greatest underdog story in animation history. I said what I said.'},
+  {t:"Ping Pong the Animation",yr:"2014",type:"anime",eps:"11 eps",studio:"Tatsunoko Production",img:"https://cdn.myanimelist.net/images/anime/3/59449.jpg",g:["sports","drama","psychological"],mood:["sad","hype","beautiful"],disc:["hidden gem"],r:"8.7",tr:55,hy:75,cr:5,pl:88,stream:["Funimation"],desc:'Two childhood friends with wildly different attitudes toward ping pong navigate tournaments, talent, and the philosophy of competition. Yuasa\'s unconventional art style perfectly mirrors the story\'s refusal to be conventional.',q:'Ping Pong is a masterpiece hidden behind intentionally ugly art. You owe it to yourself.'},
+  {t:"Yuri on Ice",yr:"2016",type:"anime",eps:"12 eps",studio:"MAPPA",img:"https://cdn.myanimelist.net/images/anime/3/82974.jpg",g:["sports","drama","romance"],mood:["beautiful","cozy","hype"],disc:["popular"],r:"8.2",tr:25,hy:70,cr:10,pl:55,stream:["Crunchyroll","Funimation"],desc:'After a crushing defeat, figure skater Yuri Katsuki goes viral when a video of him skating his idol\'s routine emerges, and that idol shows up at his family inn to coach him. A love story wrapped in ice and music.',q:'Yuri on Ice is a beautiful love story that happens to involve figure skating. Absolutely iconic.'},
+  {t:"Kuroko's Basketball",yr:"2012",type:"anime",eps:"75 eps",studio:"Production I.G",img:"https://cdn.myanimelist.net/images/anime/3/43390.jpg",g:["sports","action"],mood:["hype"],disc:["popular"],r:"8.0",tr:15,hy:90,cr:20,pl:45,stream:["Netflix","Crunchyroll"],desc:'The Seirin High basketball team acquires a phantom sixth player whose passes no one can predict or defend. Basketball played at super-human anime physics — deeply unhinged in the best possible way.',q:'Anime basketball with anime physics. This is sports fiction and I respect its complete honesty.'},
+  {t:"Slam Dunk",yr:"1993",type:"anime",eps:"101 eps",studio:"Toei Animation",img:"https://cdn.myanimelist.net/images/anime/5/61283.jpg",g:["sports","comedy","drama"],mood:["hype","funny","beautiful"],disc:["classic"],r:"8.5",tr:30,hy:90,cr:20,pl:65,stream:["Netflix"],desc:'Delinquent Hanamichi Sakuragi joins the basketball team to impress a girl and discovers a genuine passion for the sport. The foundational sports anime that proved the genre could be both funny and emotionally devastating.',q:'Slam Dunk is the grandfather of sports anime. The 2022 movie proved it still has the most heart.'},
+  {t:"Haikyuu!! Movie: The Dumpster Battle",yr:"2024",type:"movie",eps:"1h 25m",studio:"Production I.G",img:"https://cdn.myanimelist.net/images/anime/1424/143893.jpg",g:["sports","drama"],mood:["hype","beautiful","sad"],disc:["popular"],r:"8.9",tr:40,hy:99,cr:5,pl:70,stream:["Netflix"],desc:'The long-awaited showdown between Karasuno and Nekoma finally gets its cinematic treatment. This movie is why people care about volleyball. Every point feels like a war. Beautifully animated and completely devastating.',q:'The Dumpster Battle made a volleyball match feel like the most important thing in human history.'},
+  {t:"Spirited Away",yr:"2001",type:"movie",eps:"2h 4m",studio:"Studio Ghibli",img:"https://cdn.myanimelist.net/images/anime/6/79597.jpg",g:["fantasy","drama"],mood:["beautiful","cozy"],disc:["classic","popular"],r:"8.9",tr:20,hy:35,cr:5,pl:65,stream:["HBO Max","Netflix"],desc:'Ten-year-old Chihiro stumbles into the spirit world when her parents are turned into pigs. To free them she must work in a magical bathhouse ruled by a terrifying witch, navigating a world that runs on its own alien logic.',q:'Miyazaki-sensei blessed humanity with this film. No questions. Just experience it.'},
+  {t:"Princess Mononoke",yr:"1997",type:"movie",eps:"2h 13m",studio:"Studio Ghibli",img:"https://cdn.myanimelist.net/images/anime/7/75919.jpg",g:["action","fantasy","drama"],mood:["beautiful","dark","hype"],disc:["classic"],r:"8.7",tr:45,hy:62,cr:3,pl:80,stream:["HBO Max","Netflix"],desc:'A young prince becomes entangled in a war between an industrial town and the forest gods. Miyazaki\'s most morally complex film has no true villains — only people with competing needs and limited choices.',q:'Princess Mononoke has no true villains. Only perspectives. That is what cinema should be.'},
+  {t:"Howl's Moving Castle",yr:"2004",type:"movie",eps:"1h 59m",studio:"Studio Ghibli",img:"https://cdn.myanimelist.net/images/anime/5/75810.jpg",g:["fantasy","romance"],mood:["beautiful","cozy"],disc:["classic","popular"],r:"8.7",tr:25,hy:40,cr:5,pl:60,stream:["HBO Max","Netflix"],desc:'Sophie, cursed into old age by a witch, finds refuge in the walking castle of the wizard Howl. Against a backdrop of war Miyazaki weaves a love story about self-worth that never once uses the word.',q:'Howl\'s Moving Castle is chaotic magic with a warm fireplace at its center. Perfect comfort viewing.'},
+  {t:"My Neighbor Totoro",yr:"1988",type:"movie",eps:"1h 26m",studio:"Studio Ghibli",img:"https://cdn.myanimelist.net/images/anime/4/75923.jpg",g:["fantasy","slice of life"],mood:["beautiful","cozy"],disc:["classic"],r:"8.2",tr:15,hy:20,cr:2,pl:30,stream:["HBO Max","Netflix"],desc:'Two young sisters move to the countryside and discover magical forest spirits including the enormous gentle Totoro. A film of extraordinary gentleness that captures childhood wonder so precisely it becomes an act of grace.',q:'Totoro is the ultimate comfort film. Fight anyone who disagrees. I will personally help you.'},
+  {t:"Grave of the Fireflies",yr:"1988",type:"movie",eps:"1h 29m",studio:"Studio Ghibli",img:"https://cdn.myanimelist.net/images/anime/4/75914.jpg",g:["drama","historical"],mood:["sad","beautiful"],disc:["classic"],r:"8.5",tr:100,hy:5,cr:2,pl:60,stream:["Prime Video"],desc:'During the final months of World War II, orphaned siblings Seita and Setsuko try to survive the firebombed Japanese countryside with nothing but each other. Widely considered one of the most devastating films ever made.',q:'I will not describe this. Tissues. Plural. Many tissues. You were warned sufficiently.'},
+  {t:"The Wind Rises",yr:"2013",type:"movie",eps:"2h 6m",studio:"Studio Ghibli",img:"https://cdn.myanimelist.net/images/anime/5/63003.jpg",g:["drama","historical","romance"],mood:["beautiful","sad"],disc:["classic","hidden gem"],r:"7.8",tr:55,hy:15,cr:3,pl:65,stream:["HBO Max","Netflix"],desc:'A semi-fictional biography of the engineer who designed Japan\'s WWII Zero fighter plane. Miyazaki\'s most personal film meditates on creation, ambition, and love against a backdrop of impending tragedy.',q:'The Wind Rises is quiet and devastating. Like watching something magnificent approach its end.'},
+  {t:"The Boy and the Heron",yr:"2023",type:"movie",eps:"2h 4m",studio:"Studio Ghibli",img:"https://cdn.myanimelist.net/images/anime/1073/138759.jpg",g:["fantasy","drama"],mood:["beautiful","dark"],disc:["popular"],r:"7.9",tr:35,hy:40,cr:10,pl:75,stream:["Max"],desc:'After his mother\'s death, young Mahito is lured by a strange heron into a mysterious tower and into a surreal crumbling otherworld that may be a metaphor for grief, creation, and Miyazaki\'s own legacy.',q:'Miyazaki\'s final film is a fever dream for the soul. Haunting and impossible to shake off.'},
+  {t:"A Silent Voice",yr:"2016",type:"movie",eps:"2h 10m",studio:"Kyoto Animation",img:"https://cdn.myanimelist.net/images/anime/1122/96435.jpg",g:["drama","romance"],mood:["sad","beautiful"],disc:["popular"],r:"8.9",tr:80,hy:10,cr:10,pl:70,stream:["Netflix"],desc:'A childhood bully seeks redemption from the deaf girl he tormented. Both grapple with self-loathing, disability, and the fragile question of whether anyone truly deserves forgiveness.',q:'A Silent Voice will make you reevaluate every cruel thing you ever said. Heavy. Beautiful.'},
+  {t:"Your Name",yr:"2016",type:"movie",eps:"1h 52m",studio:"CoMix Wave Films",img:"https://cdn.myanimelist.net/images/anime/5/87048.jpg",g:["drama","romance","sci-fi"],mood:["beautiful","hype"],disc:["popular"],r:"8.4",tr:50,hy:60,cr:15,pl:65,stream:["Netflix","Crunchyroll"],desc:'A Tokyo boy and a rural girl begin inexplicably swapping bodies while they sleep. Across time and distance they fall in love while racing against a cosmic event neither can fully understand or control.',q:'Your Name is the most beautiful thing humans have produced. That is my absolute final answer.'},
+  {t:"Weathering With You",yr:"2019",type:"movie",eps:"1h 52m",studio:"CoMix Wave Films",img:"https://cdn.myanimelist.net/images/anime/1880/99912.jpg",g:["drama","romance","sci-fi"],mood:["beautiful","hype"],disc:["popular"],r:"7.5",tr:45,hy:50,cr:20,pl:55,stream:["Netflix","Prime Video"],desc:'A runaway teen befriends a girl who can literally stop the rain with a prayer. As Tokyo drowns in supernatural rainfall he must decide whether to save the world or the one person who matters to him.',q:'Shinkai said let the world drown if it means love. Absolutely unhinged. I respect it completely.'},
+  {t:"Wolf Children",yr:"2012",type:"movie",eps:"1h 57m",studio:"Studio Chizu",img:"https://cdn.myanimelist.net/images/anime/4/52921.jpg",g:["drama","fantasy","slice of life"],mood:["beautiful","sad","cozy"],disc:["popular","hidden gem"],r:"8.7",tr:65,hy:20,cr:3,pl:65,stream:["Crunchyroll","Funimation"],desc:'A college student falls in love with a wolf-man and they have two half-wolf children. After his death she raises them alone in the countryside, letting each child choose their own path — wolf or human. Hosoda\'s finest film.',q:'Wolf Children is a masterpiece about letting go. I have not recovered from the ending.'},
+  {t:"The Girl Who Leapt Through Time",yr:"2006",type:"movie",eps:"1h 38m",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/3/27005.jpg",g:["sci-fi","romance","drama"],mood:["beautiful","hype","sad"],disc:["classic","hidden gem"],r:"8.1",tr:45,hy:55,cr:10,pl:65,stream:["Crunchyroll"],desc:'High schooler Makoto accidentally gains the power to leap backward in time and uses it for convenience — until she realizes every jump has consequences she did not account for. A love story about time you cannot get back.',q:'The Girl Who Leapt Through Time is charming and then devastating. Perfect in absolutely every way.'},
+  {t:"Summer Wars",yr:"2009",type:"movie",eps:"1h 54m",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/7/22061.jpg",g:["action","sci-fi","drama"],mood:["hype","beautiful","cozy"],disc:["hidden gem"],r:"8.1",tr:30,hy:70,cr:10,pl:60,stream:["Crunchyroll","Funimation"],desc:'A math genius kid is brought as a fake boyfriend to a girl\'s family reunion, only for a rogue AI to hack the virtual world that runs society. He must solve the most important equation of his life while her enormous family wages war.',q:'Summer Wars is a chaotic family anime about hacking. Somehow that is completely heartwarming.'},
+  {t:"Promare",yr:"2019",type:"movie",eps:"1h 51m",studio:"Studio Trigger",img:"https://cdn.myanimelist.net/images/anime/1987/99986.jpg",g:["action","sci-fi","mecha"],mood:["hype","beautiful"],disc:["popular","hidden gem"],r:"8.0",tr:40,hy:96,cr:15,pl:55,stream:["Funimation","Crunchyroll"],desc:'Firefighters in a world where a mutation causes some humans to spontaneously combust battle the Burnish, a group of flame-wielders. Trigger detonates every budget they had on this film. Pure visual maximalism.',q:'Promare is what happens when Trigger uses all the budget. Incoherent. Gorgeous. Absolutely perfect.'},
+  {t:"Mirai",yr:"2018",type:"movie",eps:"1h 38m",studio:"Studio Chizu",img:"https://cdn.myanimelist.net/images/anime/1474/93355.jpg",g:["fantasy","slice of life","drama"],mood:["beautiful","cozy"],disc:["hidden gem"],r:"7.5",tr:20,hy:20,cr:5,pl:50,stream:["Netflix"],desc:'Four-year-old Kun is jealous of his new baby sister Mirai and begins magical journeys through time meeting his family members at different ages. A quiet film about siblings, family trees, and where we come from.',q:'Mirai is the most underrated Hosoda film. Small, intimate, and completely magical.'},
+  {t:"Made in Abyss",yr:"2017",type:"anime",eps:"25+ eps",studio:"Kinema Citrus",img:"https://cdn.myanimelist.net/images/anime/6/86733.jpg",g:["fantasy","drama","horror"],mood:["beautiful","dark","sad"],disc:["popular","hidden gem"],r:"8.8",tr:85,hy:70,cr:10,pl:80,stream:["Crunchyroll","HIDIVE"],desc:'Orphaned Riko descends into a massive vertical chasm called the Abyss to find her legendary explorer mother, with a robot boy as companion. Deceptively cute art wraps genuinely horrifying content and profound world-building.',q:'Made in Abyss lured me in with cute art and then did unspeakable things. Chef\'s absolute kiss.'},
+  {t:"Parasyte: The Maxim",yr:"2014",type:"anime",eps:"24 eps",studio:"Madhouse",img:"https://cdn.myanimelist.net/images/anime/3/73178.jpg",g:["action","horror","psychological","sci-fi"],mood:["dark","tense","hype"],disc:["popular"],r:"8.4",tr:75,hy:80,cr:10,pl:80,stream:["Crunchyroll","Netflix"],desc:'An alien parasite fails to reach Shinichi\'s brain and instead takes over his right hand. The two reluctant partners must survive a world where complete parasites are eating humans — a body-horror meditation on humanity.',q:'Parasyte made me terrified of my own hands. Philosophically rich. Absolutely disgusting. Watch it.'}
+];
+
+var GENRES = ["action","adventure","comedy","drama","fantasy","historical","horror","mecha","mystery","psychological","romance","sci-fi","slice of life","sports","supernatural"];
+var MOODS  = ["beautiful","cozy","dark","funny","hype","sad","tense"];
+var DISCS  = ["classic","hidden gem","popular"];
+
+var activeType   = "all";
+var activeGenres = {};
+var activeMoods  = {};
+var activeDiscs  = {};
+var pool         = DB.slice();
+var wheelAngle   = 0;
+var isSpinning   = false;
+var currentRec   = null;
+var recentTitles = [];
+
+var SEG_DARK = ["#1e1040","#1a0840","#0d1a3a","#0a2d20","#2d0a2d","#1a1a0a","#2d1a0a","#0a1a2d","#1a2d0a","#2d0a0a","#0a2d2d","#1a0a2d","#1a2a0a","#2a0a1a","#0a1a1a","#1e1818","#181e10"];
+var SEG_LITE = ["#a78bfa","#e879f9","#60a5fa","#34d399","#f472b6","#fbbf24","#fb923c","#67e8f9","#a3e635","#f87171","#2dd4bf","#c084fc","#86efac","#fca5a5","#93c5fd","#fdba74","#d8b4fe"];
+
+function buildChips(arr, cls, cid) {
+  var el = document.getElementById(cid);
+  el.innerHTML = "";
+  for (var i = 0; i < arr.length; i++) {
+    (function(v) {
+      var b = document.createElement("button");
+      b.className = "chip " + cls;
+      b.textContent = v;
+      b.onclick = function() { toggleChip(cls, v, b); };
+      el.appendChild(b);
+    })(arr[i]);
+  }
+}
+
+function toggleChip(cls, val, btn) {
+  var map = { g: activeGenres, m: activeMoods, d: activeDiscs };
+  var obj = map[cls];
+  if (obj[val]) { delete obj[val]; btn.classList.remove("on"); }
+  else           { obj[val] = true; btn.classList.add("on"); }
+  refreshPool();
+}
+
+function setType(t, btn) {
+  activeType = t;
+  var btns = document.querySelectorAll(".tbtn");
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove("on");
+  btn.classList.add("on");
+  refreshPool();
+}
+
+function objHasKey(obj, key) {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+function arrContainsKey(arr, obj) {
+  for (var i = 0; i < arr.length; i++) {
+    if (objHasKey(obj, arr[i])) return true;
+  }
+  return false;
+}
+
+function refreshPool() {
+  var gKeys = Object.keys(activeGenres);
+  var mKeys = Object.keys(activeMoods);
+  var dKeys = Object.keys(activeDiscs);
+  pool = [];
+  for (var i = 0; i < DB.length; i++) {
+    var r = DB[i];
+    var typeOk = (activeType === "all") || (r.type === activeType);
+    var gOk    = gKeys.length === 0 || arrContainsKey(r.g, activeGenres);
+    var mOk    = mKeys.length === 0 || arrContainsKey(r.mood, activeMoods);
+    var dOk    = dKeys.length === 0 || arrContainsKey(r.disc, activeDiscs);
+    if (typeOk && gOk && mOk && dOk) pool.push(r);
+  }
+  document.getElementById("poolNum").textContent = pool.length;
+  var hint = document.getElementById("spinHint");
+  hint.textContent = pool.length === 0 ? "no matches — adjust filters" : pool.length + " title" + (pool.length === 1 ? "" : "s") + " in pool";
+  drawWheel(wheelAngle, null);
+}
+
+function shuffled(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function drawWheel(rot, segs) {
+  var canvas = document.getElementById("wcanvas");
+  var ctx = canvas.getContext("2d");
+  var cx = 150, cy = 150, r = 142;
+  ctx.clearRect(0, 0, 300, 300);
+  if (!segs) {
+    segs = pool.length === 0 ? [] : (pool.length <= 18 ? pool : shuffled(pool).slice(0, 18));
+  }
+  if (segs.length === 0) {
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+    ctx.fillStyle = "#13112a"; ctx.fill();
+    ctx.strokeStyle = "#2a1f5e"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#3d3568"; ctx.font = "14px Rajdhani,sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("No results", cx, cy);
+    return;
+  }
+  var n = segs.length;
+  var arc = (2 * Math.PI) / n;
+  for (var i = 0; i < n; i++) {
+    var s = rot + i * arc, e = s + arc;
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, s, e); ctx.closePath();
+    ctx.fillStyle = SEG_DARK[i % SEG_DARK.length]; ctx.fill();
+    ctx.strokeStyle = "#0d0b1e"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(s + arc / 2);
+    var lbl = segs[i].t.length > 15 ? segs[i].t.slice(0, 14) + "…" : segs[i].t;
+    ctx.textAlign = "right";
+    ctx.fillStyle = SEG_LITE[i % SEG_LITE.length];
+    ctx.font = "600 " + (n > 12 ? 10 : 11) + "px Rajdhani,sans-serif";
+    ctx.fillText(lbl, r - 9, 4);
+    ctx.restore();
+  }
+  for (var i = 0; i < n; i++) {
+    var a = rot + i * arc;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
+    ctx.beginPath(); ctx.moveTo(r - 5, 0); ctx.lineTo(r + 2, 0);
+    ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  }
+  var cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 20);
+  cg.addColorStop(0, "#3b1d8a"); cg.addColorStop(1, "#1a0840");
+  ctx.beginPath(); ctx.arc(cx, cy, 20, 0, 2 * Math.PI);
+  ctx.fillStyle = cg; ctx.fill();
+  ctx.strokeStyle = "#7c3aed"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "#e9d5ff"; ctx.font = "bold 15px serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("✶", cx, cy);
+}
+
+function doSpin() {
+  if (isSpinning || pool.length === 0) return;
+  isSpinning = true;
+  var btn = document.getElementById("spinBtn");
+  btn.textContent = "SPINNING...";
+  btn.disabled = true;
+  document.getElementById("surpriseBtn").disabled = true;
+  document.getElementById("wcanvas").classList.add("sp");
+  var lockedSegs = pool.length <= 18 ? pool.slice() : shuffled(pool).slice(0, 18);
+  var chosen = lockedSegs[Math.floor(Math.random() * lockedSegs.length)];
+  var dur = 2800 + Math.random() * 800;
+  var extra = (5 + Math.random() * 4) * 2 * Math.PI;
+  var t0 = performance.now(), a0 = wheelAngle, aT = a0 + extra;
+  function frame(now) {
+    var t = (now - t0) / dur;
+    if (t >= 1) {
+      t = 1;
+      wheelAngle = aT;
+      drawWheel(wheelAngle, lockedSegs);
+      isSpinning = false;
+      btn.textContent = "✶ SPIN ✶";
+      btn.disabled = false;
+      document.getElementById("surpriseBtn").disabled = false;
+      document.getElementById("wcanvas").classList.remove("sp");
+      spawnPetals();
+      showRec(chosen);
+      addRecent(chosen);
+      return;
+    }
+    var eased = 1 - Math.pow(1 - t, 4);
+    wheelAngle = a0 + (aT - a0) * eased;
+    drawWheel(wheelAngle, lockedSegs);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function doSurprise() {
+  if (isSpinning) return;
+  activeGenres = {}; activeMoods = {}; activeDiscs = {};
+  var chips = document.querySelectorAll(".chip");
+  for (var i = 0; i < chips.length; i++) chips[i].classList.remove("on");
+  activeType = "all";
+  var tbtns = document.querySelectorAll(".tbtn");
+  for (var i = 0; i < tbtns.length; i++) tbtns[i].classList.remove("on");
+  document.getElementById("t-all").classList.add("on");
+  pool = DB.slice();
+  document.getElementById("poolNum").textContent = pool.length;
+  document.getElementById("spinHint").textContent = pool.length + " titles in pool";
+  drawWheel(wheelAngle, null);
+  var pick = DB[Math.floor(Math.random() * DB.length)];
+  var sb = document.getElementById("surpriseBtn");
+  sb.textContent = "✨ Picking...";
+  sb.disabled = true;
+  var btn = document.getElementById("spinBtn");
+  btn.disabled = true;
+  setTimeout(function() {
+    showRec(pick);
+    addRecent(pick);
+    spawnPetals();
+    sb.textContent = "♥ Surprise Me";
+    sb.disabled = false;
+    btn.disabled = false;
+  }, 420);
+}
+
+function showRec(rec) {
+  currentRec = rec;
+  document.getElementById("noRes").style.display = "none";
+  var cw = document.getElementById("cardWrap");
+  cw.style.display = "block";
+  cw.classList.remove("flash"); void cw.offsetWidth; cw.classList.add("flash");
+  document.getElementById("pImg").src = rec.img;
+  document.getElementById("pImg").alt = rec.t;
+  document.getElementById("pRating").textContent = rec.r + " ★";
+  document.getElementById("pGenre").textContent = rec.g[0].toUpperCase();
+  document.getElementById("pTitle").textContent = rec.t;
+  document.getElementById("pYear").textContent = rec.yr + " · " + rec.type.toUpperCase();
+  document.getElementById("metaRow").innerHTML =
+    '<span class="mtag tp">' + (rec.type === "movie" ? "Movie" : "Series") + '</span>' +
+    '<span class="mtag ep">' + rec.eps + '</span>' +
+    '<span class="mtag st">' + rec.studio + '</span>';
+  document.getElementById("cardDesc").textContent = rec.desc;
+  setBar("vTr","bTr",rec.tr); setBar("vHy","bHy",rec.hy);
+  setBar("vCr","bCr",rec.cr); setBar("vPl","bPl",rec.pl);
+  var sr = document.getElementById("streamRow");
+  sr.innerHTML = "";
+  for (var i = 0; i < rec.stream.length; i++) {
+    sr.innerHTML += '<span class="sbadge">' + rec.stream[i] + '</span>';
+  }
+  document.getElementById("pQuote").textContent = '"' + rec.q + '"';
+}
+
+function setBar(vid, bid, val) {
+  document.getElementById(vid).textContent = val + "%";
+  setTimeout(function() { document.getElementById(bid).style.width = val + "%"; }, 60);
+}
+
+function addWL() {
+  if (!currentRec) return;
+  var list = document.getElementById("wlList");
+  var empty = list.querySelector(".wl-empty");
+  if (empty) empty.remove();
+  var d = document.createElement("div"); d.className = "wli";
+  d.innerHTML = '<div class="wl-thumb"><img src="' + currentRec.img + '" alt="" loading="lazy"></div>' +
+    '<div class="wl-info"><div class="wl-t">' + currentRec.t + '</div>' +
+    '<div class="wl-s">' + currentRec.yr + ' · ' + currentRec.r + ' ★</div></div>' +
+    '<button class="wl-rm" onclick="this.parentElement.remove()">×</button>';
+  list.appendChild(d);
+}
+
+function addRecent(rec) {
+  var f = [];
+  for (var i = 0; i < recentTitles.length; i++) {
+    if (recentTitles[i] !== rec.t) f.push(recentTitles[i]);
+  }
+  f.unshift(rec.t);
+  if (f.length > 5) f = f.slice(0, 5);
+  recentTitles = f;
+  document.getElementById("recentRow").style.display = "block";
+  var pills = document.getElementById("recentPills");
+  pills.innerHTML = "";
+  for (var i = 0; i < recentTitles.length; i++) {
+    (function(title) {
+      var b = document.createElement("button"); b.className = "rpill";
+      b.textContent = title;
+      b.onclick = function() {
+        for (var j = 0; j < DB.length; j++) {
+          if (DB[j].t === title) { showRec(DB[j]); break; }
+        }
+      };
+      pills.appendChild(b);
+    })(recentTitles[i]);
+  }
+}
+
+function spawnPetals() {
+  var chars = ["✷","✶","✿","❀"];
+  for (var i = 0; i < 10; i++) {
+    (function(idx) {
+      var p = document.createElement("div"); p.className = "petal";
+      p.textContent = chars[Math.floor(Math.random() * chars.length)];
+      p.style.left = (Math.random()*80+10)+"%";
+      p.style.top  = (Math.random()*40+5)+"%";
+      p.style.animation = "petalFall "+(0.8+Math.random()*0.7)+"s ease-out "+(idx*0.08)+"s forwards";
+      document.body.appendChild(p);
+      setTimeout(function(){ if(p.parentNode) p.parentNode.removeChild(p); }, 1800);
+    })(i);
+  }
+}
+
+document.getElementById("moodIn").addEventListener("keydown", function(e) {
+  if (e.key !== "Enter") return;
+  var val = this.value.toLowerCase();
+  activeGenres = {}; activeMoods = {};
+  var chips = document.querySelectorAll(".chip");
+  for (var i = 0; i < chips.length; i++) chips[i].classList.remove("on");
+  var gmap = {
+    "sad":["drama"],"depress":["drama"],"beautiful":["drama","romance"],
+    "dark":["horror","psychological"],"fun":["comedy"],"funny":["comedy"],
+    "laugh":["comedy"],"epic":["action"],"hype":["action","sports"],
+    "fight":["action"],"scary":["horror"],"cozy":["slice of life","comedy"],
+    "relax":["slice of life"],"thriller":["psychological","mystery"],
+    "robot":["mecha","sci-fi"],"sport":["sports"],"romance":["romance"],
+    "love":["romance"],"war":["historical"],"history":["historical"],
+    "adventure":["adventure","fantasy"],"magic":["fantasy","supernatural"],
+    "slice":["slice of life"],"mecha":["mecha"]
+  };
+  for (var kw in gmap) {
+    if (val.indexOf(kw) >= 0) {
+      var gs = gmap[kw];
+      for (var i = 0; i < gs.length; i++) activeGenres[gs[i]] = true;
+    }
+  }
+  if (val.indexOf("sad")>=0||val.indexOf("depress")>=0||val.indexOf("cry")>=0) activeMoods["sad"]=true;
+  if (val.indexOf("fun")>=0||val.indexOf("laugh")>=0) activeMoods["funny"]=true;
+  if (val.indexOf("beautiful")>=0||val.indexOf("gorgeous")>=0) activeMoods["beautiful"]=true;
+  if (val.indexOf("dark")>=0||val.indexOf("grim")>=0) activeMoods["dark"]=true;
+  if (val.indexOf("hype")>=0||val.indexOf("epic")>=0||val.indexOf("excit")>=0) activeMoods["hype"]=true;
+  if (val.indexOf("cozy")>=0||val.indexOf("relax")>=0||val.indexOf("chill")>=0) activeMoods["cozy"]=true;
+  if (val.indexOf("tense")>=0||val.indexOf("thriller")>=0||val.indexOf("suspense")>=0) activeMoods["tense"]=true;
+  var gChips = document.querySelectorAll(".chip.g");
+  for (var i = 0; i < gChips.length; i++) {
+    if (activeGenres[gChips[i].textContent]) gChips[i].classList.add("on");
+  }
+  var mChips = document.querySelectorAll(".chip.m");
+  for (var i = 0; i < mChips.length; i++) {
+    if (activeMoods[mChips[i].textContent]) mChips[i].classList.add("on");
+  }
+  refreshPool();
+});
+
+(function() {
+  for (var i = 0; i < 70; i++) {
+    var s = document.createElement("div"); s.className = "star";
+    var sz = Math.random()*2+1;
+    s.style.width = sz+"px"; s.style.height = sz+"px";
+    s.style.top = (Math.random()*100)+"%"; s.style.left = (Math.random()*100)+"%";
+    s.style.setProperty("--pk",(Math.random()*0.5+0.2).toFixed(2));
+    s.style.animation = "twinkle "+(Math.random()*4+2).toFixed(1)+"s ease-in-out "+(Math.random()*5).toFixed(1)+"s infinite";
+    document.body.appendChild(s);
+  }
+})();
+
+buildChips(GENRES, "g", "gChips");
+buildChips(MOODS,  "m", "mChips");
+buildChips(DISCS,  "d", "dChips");
+refreshPool();
+drawWheel(0, null);
+document.getElementById("navCount").textContent = DB.length + " titles";
+</script>
+</body>
+</html>
